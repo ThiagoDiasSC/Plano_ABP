@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -16,6 +18,7 @@ app.use(express.static(path.join(__dirname)));
 
 // Conexão com o banco PostgreSQL (Supabase com SSL ou Local)
 const dbHost = process.env.DB_HOST || 'localhost';
+const dbName = process.env.DB_NAME || 'ABP';
 const isLocalDb = dbHost === 'localhost' || dbHost === '127.0.0.1';
 
 const pool = process.env.DATABASE_URL
@@ -26,7 +29,7 @@ const pool = process.env.DATABASE_URL
   : new Pool({
       host: dbHost,
       port: Number(process.env.DB_PORT || 5432),
-      database: process.env.DB_NAME || 'ABP',
+      database: dbName,
       user: process.env.DB_USER || 'postgres',
       password: process.env.DB_PASSWORD || '230499@Sc',
       ssl: isLocalDb ? false : { rejectUnauthorized: false }
@@ -34,11 +37,12 @@ const pool = process.env.DATABASE_URL
 
 pool.connect()
   .then((client) => {
-    console.log('Conectado ao PostgreSQL — banco: ABP');
+    const hostInfo = process.env.DATABASE_URL ? 'DATABASE_URL (Supabase)' : dbHost;
+    console.log(`Conectado ao PostgreSQL — host: ${hostInfo} | banco: ${dbName}`);
     client.release();
   })
   .catch((err) => {
-    console.error('Erro ao conectar no PostgreSQL (banco ABP):', err.message);
+    console.error('Erro ao conectar no PostgreSQL:', err.message);
   });
 
 // Configuração SMTP para envio de e-mail de redefinição de senha
@@ -246,7 +250,7 @@ function calcularCaixasDeFullYearHl(fullYearHl, embalagemTexto, qtdUnidadesCaixa
   return (hl * 100000) / (ml * qtd);
 }
 
-// Consultar anos disponíveis exclusivamente na tabela abp_sku do banco ABP
+// Consultar anos disponíveis exclusivamente na tabela abp_sku do banco
 app.get('/api/resumo/anos', async (req, res) => {
   try {
     const result = await pool.query(`
@@ -530,7 +534,7 @@ app.get('/api/resumo/abp-sku', async (req, res) => {
   }
 });
 
-// Consultar últimas importações registradas no banco ABP
+// Consultar últimas importações registradas no banco
 app.get('/api/importacoes/ultimas', async (req, res) => {
   try {
     const result = await pool.query(
@@ -557,7 +561,7 @@ app.get('/api/importacoes/ultimas', async (req, res) => {
       }
     });
   } catch (err) {
-    console.error('Erro ao buscar últimas importações no banco ABP:', err);
+    console.error('Erro ao buscar últimas importações no banco:', err);
     return res.status(500).json({
       success: false,
       message: 'Erro ao consultar últimas importações no banco de dados.'
@@ -977,7 +981,7 @@ app.post('/api/importacoes/cmv', async (req, res) => {
   }
 });
 
-// Listar usuários do banco ABP (sem expor senha)
+// Listar usuários do banco (sem expor senha)
 app.get('/api/usuarios', async (req, res) => {
   try {
     const result = await pool.query(
@@ -991,7 +995,7 @@ app.get('/api/usuarios', async (req, res) => {
       usuarios: result.rows.map(sanitizarUsuarioPublico)
     });
   } catch (err) {
-    console.error('Erro ao listar usuários no banco ABP:', err);
+    console.error('Erro ao listar usuários no banco:', err);
     return res.status(500).json({
       success: false,
       message: 'Erro ao consultar usuários no banco de dados.'
@@ -999,7 +1003,7 @@ app.get('/api/usuarios', async (req, res) => {
   }
 });
 
-// Cadastrar ou atualizar usuário no banco ABP
+// Cadastrar ou atualizar usuário no banco
 app.post('/api/usuarios', async (req, res) => {
   const emailOriginal = String(req.body.emailOriginal || '').trim().toLowerCase();
   const nome = String(req.body.nome || '').trim();
@@ -1122,7 +1126,7 @@ app.post('/api/usuarios', async (req, res) => {
       usuario: sanitizarUsuarioPublico(insertRes.rows[0])
     });
   } catch (err) {
-    console.error('Erro ao salvar usuário no banco ABP:', err);
+    console.error('Erro ao salvar usuário no banco:', err);
     return res.status(500).json({
       success: false,
       message: 'Erro ao salvar usuário no banco de dados.'
@@ -1130,7 +1134,7 @@ app.post('/api/usuarios', async (req, res) => {
   }
 });
 
-// Listar registros de BM% cadastrados no banco ABP
+// Listar registros de BM% cadastrados no banco
 app.get('/api/bm-percentual', async (req, res) => {
   try {
     const result = await pool.query(`
@@ -1166,7 +1170,7 @@ app.get('/api/bm-percentual', async (req, res) => {
 
     return res.json({ success: true, registros });
   } catch (err) {
-    console.error('Erro ao listar BM% no banco ABP:', err);
+    console.error('Erro ao listar BM% no banco:', err);
     return res.status(500).json({
       success: false,
       message: 'Erro ao consultar cadastros de BM% no banco de dados.'
@@ -1235,7 +1239,7 @@ app.post('/api/bm-percentual', async (req, res) => {
     });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
-    console.error('Erro ao salvar BM% no banco ABP:', err);
+    console.error('Erro ao salvar BM% no banco:', err);
     return res.status(500).json({
       success: false,
       message: `Erro ao salvar BM% no banco de dados: ${err.message}`
@@ -1320,7 +1324,7 @@ app.post('/api/login', async (req, res) => {
       user: sanitizarUsuarioPublico(usuarioEncontrado)
     });
   } catch (err) {
-    console.error('Erro ao autenticar usuário no banco ABP:', err);
+    console.error('Erro ao autenticar usuário no banco:', err);
     return res.status(500).json({
       success: false,
       message: 'Erro ao consultar o banco de dados para autenticação.'
@@ -1328,7 +1332,7 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-// Rota para solicitação de recuperação de senha (TrocaSenha.html): verifica no banco ABP e envia e-mail com link para TrocaSenha2.html
+// Rota para solicitação de recuperação de senha (TrocaSenha.html): verifica no banco e envia e-mail com link para TrocaSenha2.html
 app.post('/api/recover-password', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
 
@@ -1401,7 +1405,7 @@ app.post('/api/recover-password', async (req, res) => {
   }
 });
 
-// Rota para redefinição de senha (TrocaSenha2.html) atualizando no banco ABP
+// Rota para redefinição de senha (TrocaSenha2.html) atualizando no banco
 app.post('/api/reset-password', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const newPassword = String(req.body.newPassword || '');
@@ -1442,7 +1446,7 @@ app.post('/api/reset-password', async (req, res) => {
       message: 'Senha alterada com sucesso! Redirecionando para o login...'
     });
   } catch (err) {
-    console.error('Erro ao redefinir senha no banco ABP:', err);
+    console.error('Erro ao redefinir senha no banco:', err);
     return res.status(500).json({
       success: false,
       message: 'Erro ao atualizar a senha no banco de dados.'
