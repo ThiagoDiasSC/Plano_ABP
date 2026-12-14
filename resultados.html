@@ -528,7 +528,7 @@
             Resumo Plano ABP
           </h1>
           <p class="resumo-sub">
-            Dados filtrados por ano e agrupados por <strong>SKU + MÊS</strong>, com soma de <code>FULL YEAR</code> (hL), <code>AFTt</code>, <code>VAL VENDA</code> e <code>VEND CAIXA</code> (<code>qtd_vda</code> da Base MC, ou igual a <code>CAIXA</code> em <code>DEZ</code>), fator <code>FAT CONV</code> (<code>qtd CMV × mL / 100.000</code>), <code>VEND HL</code> (<code>VEND CAIXA × FAT CONV</code>, ou igual a <code>FULL YEAR</code> em <code>DEZ</code>), conversão para <code>CAIXA</code>, cruzamento com <code>CMV</code> e <code>BM%</code>, e <code>ROB REAL</code> igual a <code>ROB PROJETADO</code> (Real projetado) em <code>DEZ</code>.
+            Dados filtrados por ano e agrupados por <strong>SKU + MÊS</strong>, com soma de <code>FULL YEAR</code> (hL), <code>AFTt</code>, <code>VAL VENDA</code> e <code>VEND CAIXA</code> (<code>qtd_vda</code> da Base MC, ou igual a <code>CAIXA</code> em <code>DEZ</code>), fator <code>FAT CONV</code> (<code>qtd CMV × mL / 100.000</code>), <code>VEND HL</code> (<code>VEND CAIXA × FAT CONV</code>, ou igual a <code>FULL YEAR</code> em <code>DEZ</code>), conversão para <code>CAIXA</code>, cruzamento com <code>CMV</code> e <code>BM%</code>, <code>ROB PROJETADO</code> (Real projetado) como <code>VEND CAIXA × TTV</code>, e <code>ROB REAL</code> igual a <code>ROB PROJETADO</code> (Real projetado) em <code>DEZ</code>.
           </p>
         </div>
 
@@ -1137,24 +1137,23 @@
       return robProj - cmvXUmb;
     }
 
-    function calcularRobProjetadoRealizado(item) {
-      if (
-        item.caixa === null ||
-        item.caixa === undefined ||
-        item.ttv === null ||
-        item.ttv === undefined
-      ) {
+    // ROB PROJETADO (Real projetado) = VEND CAIXA * TTV
+    function calcularRobProjetadoRealizado(item, vendCaixaParam = null) {
+      if (item.ttv === null || item.ttv === undefined) {
         return null;
       }
-      const caixa = Number(item.caixa);
+      if (!ehMesDezembro(item.mes) && (item.vend_caixa === null || item.vend_caixa === undefined)) {
+        return null;
+      }
+      const vendCaixa = vendCaixaParam !== null ? Number(vendCaixaParam) : obterVendCaixaEfetivo(item);
       const ttv = Number(item.ttv);
-      if (!Number.isFinite(caixa) || !Number.isFinite(ttv)) {
+      if (!Number.isFinite(vendCaixa) || !Number.isFinite(ttv)) {
         return null;
       }
-      return caixa * ttv;
+      return vendCaixa * ttv;
     }
 
-    function calcularCmvTotalRealizado(item) {
+    function calcularCmvTotalRealizado(item, vendCaixaParam = null) {
       if (item.cmv === null || item.cmv === undefined) {
         return null;
       }
@@ -1162,16 +1161,18 @@
         return null;
       }
       const cmv = Number(item.cmv);
-      const vendCaixa = obterVendCaixaEfetivo(item);
+      const vendCaixa = vendCaixaParam !== null ? Number(vendCaixaParam) : obterVendCaixaEfetivo(item);
       if (!Number.isFinite(cmv) || !Number.isFinite(vendCaixa)) {
         return null;
       }
       return cmv * vendCaixa;
     }
 
-    function calcularMbvProjetadoRealizado(item, robRealizadoParam = null, cmvTotalParam = null) {
-      const robRealizado = robRealizadoParam !== null ? robRealizadoParam : calcularRobProjetadoRealizado(item);
-      const cmvTotal = cmvTotalParam !== null ? cmvTotalParam : calcularCmvTotalRealizado(item);
+    function calcularMbvProjetadoRealizado(item, robRealizadoParam = null, cmvTotalParam = null, vendCaixaParam = null) {
+      const robRealizado =
+        robRealizadoParam !== null ? robRealizadoParam : calcularRobProjetadoRealizado(item, vendCaixaParam);
+      const cmvTotal =
+        cmvTotalParam !== null ? cmvTotalParam : calcularCmvTotalRealizado(item, vendCaixaParam);
       if (
         robRealizado === null ||
         !Number.isFinite(robRealizado) ||
@@ -1183,9 +1184,11 @@
       return robRealizado - cmvTotal;
     }
 
-    function calcularMargemProjetadoRealizado(item, mbvRealizadoParam = null, robRealizadoParam = null) {
-      const robRealizado = robRealizadoParam !== null ? robRealizadoParam : calcularRobProjetadoRealizado(item);
-      const mbvRealizado = mbvRealizadoParam !== null ? mbvRealizadoParam : calcularMbvProjetadoRealizado(item, robRealizado);
+    function calcularMargemProjetadoRealizado(item, mbvRealizadoParam = null, robRealizadoParam = null, vendCaixaParam = null) {
+      const robRealizado =
+        robRealizadoParam !== null ? robRealizadoParam : calcularRobProjetadoRealizado(item, vendCaixaParam);
+      const mbvRealizado =
+        mbvRealizadoParam !== null ? mbvRealizadoParam : calcularMbvProjetadoRealizado(item, robRealizado, null, vendCaixaParam);
       if (
         mbvRealizado === null ||
         !Number.isFinite(mbvRealizado) ||
@@ -1199,10 +1202,12 @@
     }
 
     // Em Dezembro, ROB REAL = ROB PROJETADO (Real projetado); nos demais meses, VAL VENDA - AFTt
-    function calcularRobReal(item, robProjRealizadoParam = null) {
+    function calcularRobReal(item, robProjRealizadoParam = null, vendCaixaParam = null) {
       if (ehMesDezembro(item.mes)) {
         const robProjRealizado =
-          robProjRealizadoParam !== null ? robProjRealizadoParam : calcularRobProjetadoRealizado(item);
+          robProjRealizadoParam !== null
+            ? robProjRealizadoParam
+            : calcularRobProjetadoRealizado(item, vendCaixaParam);
         return robProjRealizado !== null && Number.isFinite(robProjRealizado) ? robProjRealizado : null;
       }
 
@@ -1214,10 +1219,11 @@
       return valVenda - aftt;
     }
 
-    function calcularMbvReal(item, robRealParam = null, cmvTotalParam = null, robProjRealizadoParam = null) {
+    function calcularMbvReal(item, robRealParam = null, cmvTotalParam = null, robProjRealizadoParam = null, vendCaixaParam = null) {
       const robReal =
-        robRealParam !== null ? robRealParam : calcularRobReal(item, robProjRealizadoParam);
-      const cmvTotal = cmvTotalParam !== null ? cmvTotalParam : calcularCmvTotalRealizado(item);
+        robRealParam !== null ? robRealParam : calcularRobReal(item, robProjRealizadoParam, vendCaixaParam);
+      const cmvTotal =
+        cmvTotalParam !== null ? cmvTotalParam : calcularCmvTotalRealizado(item, vendCaixaParam);
       if (
         robReal === null ||
         !Number.isFinite(robReal) ||
@@ -1229,11 +1235,13 @@
       return robReal - cmvTotal;
     }
 
-    function calcularMargemReal(item, mbvRealParam = null, robRealParam = null, robProjRealizadoParam = null) {
+    function calcularMargemReal(item, mbvRealParam = null, robRealParam = null, robProjRealizadoParam = null, vendCaixaParam = null) {
       const robReal =
-        robRealParam !== null ? robRealParam : calcularRobReal(item, robProjRealizadoParam);
+        robRealParam !== null ? robRealParam : calcularRobReal(item, robProjRealizadoParam, vendCaixaParam);
       const mbvReal =
-        mbvRealParam !== null ? mbvRealParam : calcularMbvReal(item, robReal, null, robProjRealizadoParam);
+        mbvRealParam !== null
+          ? mbvRealParam
+          : calcularMbvReal(item, robReal, null, robProjRealizadoParam, vendCaixaParam);
       if (
         mbvReal === null ||
         !Number.isFinite(mbvReal) ||
@@ -1383,14 +1391,14 @@
         const robProj = calcularRobProjetado(item, cmvXUmb, mkupProj);
         const mbvProj = calcularMbvProjetado(item, cmvXUmb, robProj);
 
-        const robProjRealizado = calcularRobProjetadoRealizado(item);
-        const cmvTotalRealizado = calcularCmvTotalRealizado(item);
-        const mbvProjRealizado = calcularMbvProjetadoRealizado(item, robProjRealizado, cmvTotalRealizado);
-        const margemProjRealizado = calcularMargemProjetadoRealizado(item, mbvProjRealizado, robProjRealizado);
+        const robProjRealizado = calcularRobProjetadoRealizado(item, vendCaixaEfetivo);
+        const cmvTotalRealizado = calcularCmvTotalRealizado(item, vendCaixaEfetivo);
+        const mbvProjRealizado = calcularMbvProjetadoRealizado(item, robProjRealizado, cmvTotalRealizado, vendCaixaEfetivo);
+        const margemProjRealizado = calcularMargemProjetadoRealizado(item, mbvProjRealizado, robProjRealizado, vendCaixaEfetivo);
 
-        const robReal = calcularRobReal(item, robProjRealizado);
-        const mbvReal = calcularMbvReal(item, robReal, cmvTotalRealizado, robProjRealizado);
-        const margemReal = calcularMargemReal(item, mbvReal, robReal, robProjRealizado);
+        const robReal = calcularRobReal(item, robProjRealizado, vendCaixaEfetivo);
+        const mbvReal = calcularMbvReal(item, robReal, cmvTotalRealizado, robProjRealizado, vendCaixaEfetivo);
+        const margemReal = calcularMargemReal(item, mbvReal, robReal, robProjRealizado, vendCaixaEfetivo);
 
         const mkupPctNorm = normalizarValorPercentual(item.mkup_pct);
         const bmPctNorm = normalizarValorPercentual(item.bm_pct);
@@ -1520,15 +1528,16 @@
       let totalMbvReal = 0;
 
       linhas.forEach((item) => {
+        const vendCaixaEfetivo = obterVendCaixaEfetivo(item);
         const cmvXUmb = calcularCmvXUmb(item);
         const mkupProj = calcularMkupProjetada(item);
         const robProj = calcularRobProjetado(item, cmvXUmb, mkupProj) || 0;
         const mbvProj = calcularMbvProjetado(item, cmvXUmb, robProj) || 0;
 
-        const robProjRealizado = calcularRobProjetadoRealizado(item);
-        const cmvTotal = calcularCmvTotalRealizado(item) || 0;
-        const robReal = calcularRobReal(item, robProjRealizado) || 0;
-        const mbvReal = calcularMbvReal(item, robReal, cmvTotal, robProjRealizado) || 0;
+        const robProjRealizado = calcularRobProjetadoRealizado(item, vendCaixaEfetivo);
+        const cmvTotal = calcularCmvTotalRealizado(item, vendCaixaEfetivo) || 0;
+        const robReal = calcularRobReal(item, robProjRealizado, vendCaixaEfetivo) || 0;
+        const mbvReal = calcularMbvReal(item, robReal, cmvTotal, robProjRealizado, vendCaixaEfetivo) || 0;
 
         totalRobProjetado += robProj;
         totalMbvProjetado += mbvProj;
@@ -1755,14 +1764,14 @@
           const robProj = calcularRobProjetado(item, cmvXUmb, mkupProj);
           const mbvProj = calcularMbvProjetado(item, cmvXUmb, robProj);
 
-          const robProjRealizado = calcularRobProjetadoRealizado(item);
-          const cmvTotalRealizado = calcularCmvTotalRealizado(item);
-          const mbvProjRealizado = calcularMbvProjetadoRealizado(item, robProjRealizado, cmvTotalRealizado);
-          const margemProjRealizado = calcularMargemProjetadoRealizado(item, mbvProjRealizado, robProjRealizado);
+          const robProjRealizado = calcularRobProjetadoRealizado(item, vendCaixaEfetivo);
+          const cmvTotalRealizado = calcularCmvTotalRealizado(item, vendCaixaEfetivo);
+          const mbvProjRealizado = calcularMbvProjetadoRealizado(item, robProjRealizado, cmvTotalRealizado, vendCaixaEfetivo);
+          const margemProjRealizado = calcularMargemProjetadoRealizado(item, mbvProjRealizado, robProjRealizado, vendCaixaEfetivo);
 
-          const robReal = calcularRobReal(item, robProjRealizado);
-          const mbvReal = calcularMbvReal(item, robReal, cmvTotalRealizado, robProjRealizado);
-          const margemReal = calcularMargemReal(item, mbvReal, robReal, robProjRealizado);
+          const robReal = calcularRobReal(item, robProjRealizado, vendCaixaEfetivo);
+          const mbvReal = calcularMbvReal(item, robReal, cmvTotalRealizado, robProjRealizado, vendCaixaEfetivo);
+          const margemReal = calcularMargemReal(item, mbvReal, robReal, robProjRealizado, vendCaixaEfetivo);
 
           return `
             <tr>
