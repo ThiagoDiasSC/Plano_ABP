@@ -528,7 +528,7 @@
             Resumo Plano ABP
           </h1>
           <p class="resumo-sub">
-            Dados filtrados por ano e agrupados por <strong>SKU + MÊS</strong>, com soma de <code>FULL YEAR</code> (hL), <code>AFTt</code>, <code>VAL VENDA</code> e <code>VEND CAIXA</code> (<code>qtd_vda</code>) da Base MC, fator <code>FAT CONV</code> (<code>qtd CMV × mL / 100.000</code>), <code>VEND HL</code> (<code>VEND CAIXA × FAT CONV</code>), conversão para <code>CAIXA</code> e cruzamento com <code>CMV</code> e <code>BM%</code>.
+            Dados filtrados por ano e agrupados por <strong>SKU + MÊS</strong>, com soma de <code>FULL YEAR</code> (hL), <code>AFTt</code>, <code>VAL VENDA</code> e <code>VEND CAIXA</code> (<code>qtd_vda</code> da Base MC, ou igual a <code>CAIXA</code> em <code>DEZ</code>), fator <code>FAT CONV</code> (<code>qtd CMV × mL / 100.000</code>), <code>VEND HL</code> (<code>VEND CAIXA × FAT CONV</code>, ou igual a <code>FULL YEAR</code> em <code>DEZ</code>), conversão para <code>CAIXA</code> e cruzamento com <code>CMV</code> e <code>BM%</code>.
           </p>
         </div>
 
@@ -826,6 +826,11 @@
       return SKUS_NAO_LOCALIZADOS.has(codigo);
     }
 
+    function ehMesDezembro(mes) {
+      const m = String(mes || '').trim().toUpperCase();
+      return m === 'DEZ' || m === 'DEZEMBRO' || m === '12' || m === '012';
+    }
+
     function alternarSubmenuResultados(aba) {
       abaAtivaResultados = aba === 'graficos' ? 'graficos' : 'dados';
 
@@ -1059,10 +1064,25 @@
       return null;
     }
 
-    // VEND HL = VEND CAIXA * FAT CONV
-    function calcularVendHl(item, fatConvParam = null) {
-      const fatConv = fatConvParam !== null ? fatConvParam : calcularFatConv(item);
+    // Em Dezembro, VEND CAIXA = CAIXA; nos demais meses, usa vend_caixa da Base MC
+    function obterVendCaixaEfetivo(item) {
+      if (ehMesDezembro(item.mes)) {
+        const caixa = Number(item.caixa ?? 0);
+        return Number.isFinite(caixa) ? caixa : 0;
+      }
       const vendCaixa = Number(item.vend_caixa ?? 0);
+      return Number.isFinite(vendCaixa) ? vendCaixa : 0;
+    }
+
+    // Em Dezembro, VEND HL = FULL YEAR; nos demais meses, VEND HL = VEND CAIXA * FAT CONV
+    function calcularVendHl(item, fatConvParam = null) {
+      if (ehMesDezembro(item.mes)) {
+        const fullYear = Number(item.full_year ?? 0);
+        return Number.isFinite(fullYear) ? fullYear : 0;
+      }
+
+      const fatConv = fatConvParam !== null ? fatConvParam : calcularFatConv(item);
+      const vendCaixa = obterVendCaixaEfetivo(item);
 
       if (fatConv !== null && Number.isFinite(fatConv) && Number.isFinite(vendCaixa)) {
         return vendCaixa * fatConv;
@@ -1135,16 +1155,14 @@
     }
 
     function calcularCmvTotalRealizado(item) {
-      if (
-        item.cmv === null ||
-        item.cmv === undefined ||
-        item.vend_caixa === null ||
-        item.vend_caixa === undefined
-      ) {
+      if (item.cmv === null || item.cmv === undefined) {
+        return null;
+      }
+      if (!ehMesDezembro(item.mes) && (item.vend_caixa === null || item.vend_caixa === undefined)) {
         return null;
       }
       const cmv = Number(item.cmv);
-      const vendCaixa = Number(item.vend_caixa);
+      const vendCaixa = obterVendCaixaEfetivo(item);
       if (!Number.isFinite(cmv) || !Number.isFinite(vendCaixa)) {
         return null;
       }
@@ -1349,6 +1367,7 @@
       const linhasDados = linhasPrincipais.map((item) => {
         const fatConv = calcularFatConv(item);
         const vendHlCalc = calcularVendHl(item, fatConv);
+        const vendCaixaEfetivo = obterVendCaixaEfetivo(item);
         const cmvXUmb = calcularCmvXUmb(item);
         const mkupProj = calcularMkupProjetada(item);
         const robProj = calcularRobProjetado(item, cmvXUmb, mkupProj);
@@ -1380,7 +1399,7 @@
           valorNumericoExcel(item.aftt ?? 0),
           valorNumericoExcel(item.val_venda ?? 0),
           valorNumericoExcel(vendHlCalc),
-          valorNumericoExcel(item.vend_caixa ?? 0),
+          valorNumericoExcel(vendCaixaEfetivo),
           valorNumericoExcel(item.ttv),
           valorNumericoExcel(item.caixa),
           valorNumericoExcel(item.cmv),
@@ -1719,6 +1738,7 @@
         .map((item) => {
           const fatConv = calcularFatConv(item);
           const vendHlCalc = calcularVendHl(item, fatConv);
+          const vendCaixaEfetivo = obterVendCaixaEfetivo(item);
           const cmvXUmb = calcularCmvXUmb(item);
           const mkupProj = calcularMkupProjetada(item);
           const robProj = calcularRobProjetado(item, cmvXUmb, mkupProj);
@@ -1749,7 +1769,7 @@
               <td class="num-col"><strong>${formatarNumeroBR(item.val_venda)}</strong></td>
 
               <td class="num-col"><strong>${formatarNumeroBR(vendHlCalc)}</strong></td>
-              <td class="num-col"><strong>${formatarNumeroBR(item.vend_caixa)}</strong></td>
+              <td class="num-col"><strong>${formatarNumeroBR(vendCaixaEfetivo)}</strong></td>
 
               <td class="num-col">${formatarMoedaOuNumeroOpcional(item.ttv)}</td>
 
