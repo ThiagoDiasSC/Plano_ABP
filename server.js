@@ -14,14 +14,23 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 // Servir arquivos estáticos da pasta raiz Plano ABP
 app.use(express.static(path.join(__dirname)));
 
-// Conexão com o banco PostgreSQL "ABP"
-const pool = new Pool({
-  host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT || 5432),
-  database: process.env.DB_NAME || 'ABP',
-  user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || '230499@Sc'
-});
+// Conexão com o banco PostgreSQL (Supabase com SSL ou Local)
+const dbHost = process.env.DB_HOST || 'localhost';
+const isLocalDb = dbHost === 'localhost' || dbHost === '127.0.0.1';
+
+const pool = process.env.DATABASE_URL
+  ? new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: { rejectUnauthorized: false }
+    })
+  : new Pool({
+      host: dbHost,
+      port: Number(process.env.DB_PORT || 5432),
+      database: process.env.DB_NAME || 'ABP',
+      user: process.env.DB_USER || 'postgres',
+      password: process.env.DB_PASSWORD || '230499@Sc',
+      ssl: isLocalDb ? false : { rejectUnauthorized: false }
+    });
 
 pool.connect()
   .then((client) => {
