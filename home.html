@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Início - Plano ABP | MEGA GIRO</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23006633%22/><text x=%2250%22 y=%2268%22 font-size=%2250%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22 font-family=%22Arial%22>MG</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="Layout/style.css">
+  <script src="/permissoes.js"></script>
+</head>
+<body>
+
+  <!-- Cabeçalho Unificado -->
+  <div id="header-container"></div>
+
+  <!-- Conteúdo Principal -->
+  <main class="main-container">
+    <section class="welcome-banner">
+      <h1 id="welcomeHeading">Bem-vindo ao Plano ABP MEGA GIRO!</h1>
+      <p>Painel unificado de resultados, importações e cadastros. Selecione um módulo abaixo para iniciar.</p>
+    </section>
+
+    <div class="section-heading">
+      <i class="fa-solid fa-layer-group" style="color: var(--mg-green);"></i>
+      <span>Módulos do Sistema</span>
+    </div>
+
+    <section class="modules-grid">
+      <a href="/resultados.html" class="module-card featured" data-permissao-ocultar="resultados">
+        <div class="module-icon-box">
+          <i class="fa-solid fa-chart-column"></i>
+        </div>
+        <h3>Resultados</h3>
+        <p>Acompanhe os indicadores consolidados, comparativos e metas do Plano ABP.</p>
+      </a>
+
+      <a href="/importacoes.html" class="module-card" data-permissao-ocultar="importacoes">
+        <div class="module-icon-box">
+          <i class="fa-solid fa-file-import"></i>
+        </div>
+        <h3>Importações</h3>
+        <p>Importe as planilhas e bases de dados para atualização dos resultados do sistema.</p>
+      </a>
+
+      <a href="/cadastro.html" class="module-card" data-permissao-ocultar="cadastro">
+        <div class="module-icon-box">
+          <i class="fa-solid fa-user-plus"></i>
+        </div>
+        <h3>Cadastro</h3>
+        <p>Gerencie usuários de acesso, perfis de permissão e parâmetros cadastrais.</p>
+      </a>
+
+      <a href="/Trocar_Senha/TrocaSenha2.html" id="linkAlterarSenha" target="_blank" rel="noopener noreferrer" class="module-card" data-permissao-ocultar="alterar_senha">
+        <div class="module-icon-box">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <h3>Alterar Senha</h3>
+        <p>Atualize sua senha de acesso ao sistema Plano ABP com segurança.</p>
+      </a>
+    </section>
+
+    <section class="status-panel">
+      <div class="status-panel-header">
+        <i class="fa-regular fa-clock" style="color: var(--mg-green);"></i>
+        <span>Últimas Importações dos Arquivos</span>
+      </div>
+      <p class="status-panel-sub">Data e hora da última atualização registrada no banco <strong>ABP</strong> por base importada.</p>
+
+      <div class="status-cards-grid">
+        <div class="import-status-card">
+          <div class="import-status-label">Resumo Ano ABP</div>
+          <div class="import-status-time pendente" id="statusResumoAnoAbp">Carregando...</div>
+        </div>
+
+        <div class="import-status-card">
+          <div class="import-status-label">Base MC</div>
+          <div class="import-status-time pendente" id="statusBaseMc">Carregando...</div>
+        </div>
+
+        <div class="import-status-card">
+          <div class="import-status-label">CMV</div>
+          <div class="import-status-time pendente" id="statusCmv">Carregando...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé Unificado -->
+  <div id="footer-container"></div>
+
+  <script>
+    const API_BASE_URL = window.location.port === '5500' ? 'http://localhost:3000' : '';
+
+    function obterUsuarioLogado() {
+      try {
+        const raw = localStorage.getItem('usuarioLogado');
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        console.error('Erro ao ler dados do usuário:', err);
+        return null;
+      }
+    }
+
+    function logoutSistema() {
+      localStorage.removeItem('usuarioLogado');
+      window.location.href = '/index.html';
+    }
+
+    function configurarLinkAlterarSenha(usuario) {
+      const link = document.getElementById('linkAlterarSenha');
+      if (!link) return;
+
+      const emailParam = usuario && usuario.email
+        ? `?email=${encodeURIComponent(usuario.email)}`
+        : '';
+      link.href = `/Trocar_Senha/TrocaSenha2.html${emailParam}`;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+
+    function aplicarStatusCard(elementId, registroLog) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+
+      if (registroLog && registroLog.importadoEm) {
+        const qtd = Number(registroLog.totalRegistros || 0).toLocaleString('pt-BR');
+        el.innerText = `${registroLog.importadoEm} (${qtd} reg.)`;
+        el.classList.remove('pendente');
+      } else {
+        el.innerText = 'Aguardando importação';
+        el.classList.add('pendente');
+      }
+    }
+
+    async function carregarUltimasImportacoes() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/importacoes/ultimas`);
+        if (!response.ok) {
+          throw new Error('Falha ao consultar últimas importações.');
+        }
+
+        const data = await response.json();
+        const ultimas = data.ultimas || {};
+
+        aplicarStatusCard('statusResumoAnoAbp', ultimas.resumoAnoAbp);
+        aplicarStatusCard('statusBaseMc', ultimas.baseMc);
+        aplicarStatusCard('statusCmv', ultimas.cmv);
+      } catch (err) {
+        console.error('Erro ao carregar últimas importações:', err);
+        aplicarStatusCard('statusResumoAnoAbp', null);
+        aplicarStatusCard('statusBaseMc', null);
+        aplicarStatusCard('statusCmv', null);
+      }
+    }
+
+    async function carregarLayoutUnificado(usuario, navAtivo) {
+      try {
+        const [resHeader, resFooter] = await Promise.all([
+          fetch('Layout/Cabecalho/header.html'),
+          fetch('Layout/Rodape/footer.html')
+        ]);
+
+        if (resHeader.ok) {
+          const headerContainer = document.getElementById('header-container');
+          headerContainer.innerHTML = await resHeader.text();
+
+          const primeiroNome = (usuario.nome || 'Usuário').trim().split(' ')[0];
+          const elNomeHeader = document.getElementById('userFirstName');
+          if (elNomeHeader) {
+            elNomeHeader.innerText = primeiroNome;
+          }
+
+          document.querySelectorAll('.nav-pill-item').forEach((item) => {
+            item.classList.toggle('active', item.dataset.nav === navAtivo);
+          });
+
+          window.SistemaPermissoes?.aplicarPermissoesTela(headerContainer);
+        }
+
+        if (resFooter.ok) {
+          document.getElementById('footer-container').innerHTML = await resFooter.text();
+        } else {
+          document.getElementById('footer-container').innerHTML =
+            '<footer class="app-footer">&copy; 2026 Thiago Oliveira. Todos os direitos reservados.</footer>';
+        }
+      } catch (err) {
+        console.error('Erro ao carregar cabeçalho/rodapé:', err);
+        document.getElementById('footer-container').innerHTML =
+          '<footer class="app-footer">&copy; 2026 Thiago Oliveira. Todos os direitos reservados.</footer>';
+      } finally {
+        window.SistemaPermissoes?.aplicarPermissoesTela(document);
+      }
+    }
+
+    window.onload = async () => {
+      const usuario = obterUsuarioLogado();
+
+      if (!usuario || !usuario.email) {
+        window.location.href = '/index.html';
+        return;
+      }
+
+      window.SistemaPermissoes?.aplicarPermissoesTela(document);
+
+      const primeiroNome = (usuario.nome || 'Usuário').trim().split(' ')[0];
+      const welcomeHeading = document.getElementById('welcomeHeading');
+      if (welcomeHeading) {
+        welcomeHeading.innerText = `Bem-vindo ao Plano ABP MEGA GIRO, ${primeiroNome}!`;
+      }
+
+      configurarLinkAlterarSenha(usuario);
+      await carregarLayoutUnificado(usuario, 'inicio');
+      await carregarUltimasImportacoes();
+    };
+  </script>
+</body>
+</html>

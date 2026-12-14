@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resumo - Plano ABP | MEGA GIRO</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23006633%22/><text x=%2250%22 y=%2268%22 font-size=%2250%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22 font-family=%22Arial%22>MG</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" id="mainStylesheet" href="/Layout/style.css">
+  <script src="/permissoes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    (function garantirCss() {
+      const link = document.getElementById('mainStylesheet');
+      link.onerror = function () {
+        if (!this.dataset.fallbackApplied) {
+          this.dataset.fallbackApplied = '1';
+          this.href = '/style.css';
+        }
+      };
+    })();
+  </script>
+  <style>
+    :root {
+      --sticky-col1-left: 0px;
+      --sticky-col2-left: 95px;
+      --nao-loc-sticky-col1-left: 0px;
+      --nao-loc-sticky-col2-left: 95px;
+    }
+
+    .permissao-bloqueada {
+      opacity: 0.42 !important;
+      pointer-events: none !important;
+      cursor: not-allowed !important;
+      filter: grayscale(40%);
+      box-shadow: none !important;
+    }
+
+    .resumo-wrapper {
+      width: 100%;
+      max-width: 100%;
+      margin: 14px auto;
+      padding: 0 10px 24px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .resumo-card {
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      padding: 14px 16px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .resumo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .resumo-header-info {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .resumo-title {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #006633;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.2;
+    }
+
+    .resumo-title-alerta {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      color: #92400e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.2;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .resumo-sub {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+
+    .resumo-filtros {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      flex-shrink: 0;
+      align-self: center;
+    }
+
+    /* Submenu Dados / Gráficos + Botão Baixar Excel à direita */
+    .submenu-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .submenu-tabs-grupo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .submenu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background-color: #f8fafc;
+      color: #374151;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .submenu-btn:hover {
+      background-color: #ecfdf5;
+      border-color: #006633;
+      color: #006633;
+    }
+
+    .submenu-btn.active {
+      background-color: #006633;
+      border-color: #006633;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 102, 51, 0.22);
+    }
+
+    .btn-baixar-excel {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #15803d;
+      background-color: #16a34a;
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.22);
+    }
+
+    .btn-baixar-excel:hover {
+      background-color: #15803d;
+      box-shadow: 0 3px 8px rgba(21, 128, 61, 0.28);
+    }
+
+    .btn-baixar-excel:active {
+      transform: translateY(1px);
+    }
+
+    .aba-conteudo {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .aba-oculta {
+      display: none !important;
+    }
+
+    @media (max-width: 1180px) {
+      .resumo-header {
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+
+      .resumo-filtros {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        flex-shrink: 1;
+        width: 100%;
+      }
+    }
+
+    .filtro-grupo {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .filtro-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .filtro-select,
+    .filtro-input {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid #9ca3af;
+      background-color: #ffffff;
+      color: #111827;
+      font-size: 0.82rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .filtro-select {
+      cursor: pointer;
+      min-width: 110px;
+    }
+
+    .filtro-input {
+      min-width: 165px;
+      font-weight: 500;
+    }
+
+    .filtro-select:focus,
+    .filtro-input:focus {
+      border-color: #006633;
+      box-shadow: 0 0 0 2px rgba(0, 102, 51, 0.15);
+    }
+
+    .table-scroll-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #ffffff;
+      position: relative;
+    }
+
+    table.resumo-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.75rem;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    table.resumo-table th,
+    table.resumo-table td {
+      border-right: 1px solid #d1d5db;
+      border-bottom: 1px solid #d1d5db;
+      padding: 6px 6px;
+      text-align: left;
+      background-color: #ffffff;
+    }
+
+    table.resumo-table thead tr:first-child th {
+      border-top: 1px solid #d1d5db;
+    }
+
+    table.resumo-table th:first-child,
+    table.resumo-table td:first-child {
+      border-left: 1px solid #d1d5db;
+    }
+
+    table.resumo-table th.sticky-col-1,
+    table.resumo-table td.sticky-col-1 {
+      position: sticky;
+      left: var(--sticky-col1-left);
+      z-index: 2;
+    }
+
+    table.resumo-table th.sticky-col-2,
+    table.resumo-table td.sticky-col-2 {
+      position: sticky;
+      left: var(--sticky-col2-left);
+      z-index: 2;
+      border-right: 2px solid #9ca3af;
+      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.08);
+    }
+
+    table.resumo-table thead th.sticky-col-1,
+    table.resumo-table thead th.sticky-col-2 {
+      z-index: 4;
+    }
+
+    table.nao-loc-table th.sticky-col-1,
+    table.nao-loc-table td.sticky-col-1 {
+      left: var(--nao-loc-sticky-col1-left);
+    }
+
+    table.nao-loc-table th.sticky-col-2,
+    table.nao-loc-table td.sticky-col-2 {
+      left: var(--nao-loc-sticky-col2-left);
+    }
+
+    table.resumo-table tbody tr:hover td {
+      background-color: #f9fafb;
+    }
+
+    table.resumo-table tbody tr:hover td.sticky-col-1,
+    table.resumo-table tbody tr:hover td.sticky-col-2 {
+      background-color: #f3f4f6;
+    }
+
+    .num-col {
+      text-align: right !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .center-col {
+      text-align: center !important;
+    }
+
+    .group-header-vazio {
+      background-color: #f3f4f6 !important;
+      color: #374151;
+      font-weight: 700;
+      text-align: center !important;
+      letter-spacing: 0.4px;
+    }
+
+    .group-header-projetado {
+      background-color: #006633 !important;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center !important;
+      letter-spacing: 0.5px;
+    }
+
+    .group-header-realizado {
+      background-color: #1e3a8a !important;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center !important;
+      letter-spacing: 0.5px;
+    }
+
+    .group-header-real-amarelo {
+      background-color: #ca8a04 !important;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center !important;
+      letter-spacing: 0.5px;
+    }
+
+    .col-header-base {
+      background-color: #e5e7eb !important;
+      color: #111827;
+      font-weight: 700;
+    }
+
+    .col-header-projetado {
+      background-color: #e6f4ea !important;
+      color: #004d26;
+      font-weight: 700;
+    }
+
+    .col-header-realizado {
+      background-color: #e8eefc !important;
+      color: #172554;
+      font-weight: 700;
+    }
+
+    .col-header-real-amarelo {
+      background-color: #fef08a !important;
+      color: #713f12;
+      font-weight: 700;
+    }
+
+    .cell-real-amarelo {
+      background-color: #fef9c3 !important;
+      color: #713f12;
+    }
+
+    table.resumo-table tbody tr:hover td.cell-real-amarelo {
+      background-color: #fef08a !important;
+    }
+
+    .empty-row-msg {
+      text-align: center !important;
+      padding: 24px 12px !important;
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(200px, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-left: 4px solid #006633;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-card.kpi-azul {
+      border-left-color: #1e3a8a;
+    }
+
+    .kpi-card.kpi-amarelo {
+      border-left-color: #ca8a04;
+    }
+
+    .kpi-titulo {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #4b5563;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .kpi-valor {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: #4b5563;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .chart-box-title {
+      margin: 0;
+      font-size: 1rem;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-box-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: #6b7280;
+    }
+
+    .chart-canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 320px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="header-container"></div>
+
+  <main class="resumo-wrapper">
+    <!-- Cabeçalho Geral + Filtros + Submenu -->
+    <section class="resumo-card">
+      <div class="resumo-header">
+        <div class="resumo-header-info">
+          <h1 class="resumo-title">
+            <i class="fa-solid fa-table-list"></i>
+            Resumo Plano ABP
+          </h1>
+          <p class="resumo-sub">
+            Dados filtrados por ano e agrupados por <strong>SKU + MÊS</strong>, com soma de <code>FULL YEAR</code> (hL), <code>AFTt</code>, <code>VAL VENDA</code> e <code>VEND CAIXA</code> (<code>qtd_vda</code>) da Base MC, fator <code>FAT CONV</code> (<code>qtd CMV × mL / 100.000</code>), <code>VEND HL</code> (<code>VEND CAIXA × FAT CONV</code>), conversão para <code>CAIXA</code> e cruzamento com <code>CMV</code> e <code>BM%</code>.
+          </p>
+        </div>
+
+        <div class="resumo-filtros">
+          <div class="filtro-grupo">
+            <label for="filtroAnoResumo" class="filtro-label">
+              <i class="fa-regular fa-calendar" style="color: #006633;"></i>
+              Ano:
+            </label>
+            <select id="filtroAnoResumo" class="filtro-select" onchange="aoAlterarAnoResumo()">
+              <option value="">Carregando...</option>
+            </select>
+          </div>
+
+          <div class="filtro-grupo">
+            <label for="filtroMesResumo" class="filtro-label">
+              <i class="fa-regular fa-calendar-check" style="color: #006633;"></i>
+              Mês:
+            </label>
+            <select id="filtroMesResumo" class="filtro-select" onchange="aplicarFiltrosLocais()">
+              <option value="">Todos os meses</option>
+            </select>
+          </div>
+
+          <div class="filtro-grupo">
+            <label for="filtroBuscaResumo" class="filtro-label">
+              <i class="fa-solid fa-magnifying-glass" style="color: #006633;"></i>
+              SKU / Marca:
+            </label>
+            <input
+              type="text"
+              id="filtroBuscaResumo"
+              class="filtro-input"
+              placeholder="Filtrar SKU ou Marca..."
+              oninput="aplicarFiltrosLocais()"
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Submenu: Dados (padrão) e Gráficos + Botão Baixar Excel no canto direito -->
+      <nav class="submenu-bar" aria-label="Submenu de Resultados">
+        <div class="submenu-tabs-grupo">
+          <button
+            type="button"
+            id="btnSubmenuDados"
+            class="submenu-btn active"
+            onclick="alternarSubmenuResultados('dados')"
+          >
+            <i class="fa-solid fa-table"></i>
+            Dados
+          </button>
+          <button
+            type="button"
+            id="btnSubmenuGraficos"
+            class="submenu-btn"
+            onclick="alternarSubmenuResultados('graficos')"
+          >
+            <i class="fa-solid fa-chart-column"></i>
+            Gráficos
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="btnBaixarExcelResumo"
+          class="btn-baixar-excel"
+          data-permissao-bloquear="exportar_dados"
+          title="Baixar planilha Excel (.xlsx) do primeiro quadro de informações"
+          onclick="baixarExcelResumoDados()"
+        >
+          <i class="fa-solid fa-file-excel"></i>
+          Baixar Dados (.xlsx)
+        </button>
+      </nav>
+    </section>
+
+    <!-- ==================== SUBMENU 1: DADOS (ABRE POR PADRÃO) ==================== -->
+    <div id="secaoSubmenuDados" class="aba-conteudo">
+      <section class="resumo-card">
+        <div class="table-scroll-container">
+          <table class="resumo-table" id="tabelaResumoAbp">
+            <thead>
+              <tr>
+                <th colspan="2" class="group-header-vazio sticky-col-1">DADOS</th>
+                <th colspan="13" class="group-header-vazio">DO PLANO / VOLUME</th>
+                <th colspan="7" class="group-header-projetado">Projetado</th>
+                <th colspan="4" class="group-header-realizado">Real projetado</th>
+                <th colspan="3" class="group-header-real-amarelo">Realizado</th>
+              </tr>
+
+              <tr>
+                <th id="thColSku" class="col-header-base sticky-col-1">SKU</th>
+                <th id="thColMarca" class="col-header-base sticky-col-2">MARCA</th>
+
+                <th class="col-header-base">SABOR</th>
+                <th class="col-header-base">PACKTYPE MERCHAN</th>
+                <th class="col-header-base">PACKTYPE</th>
+                <th class="col-header-base">EMBALAGEM</th>
+                <th class="col-header-base">FAT CONV</th>
+                <th class="col-header-base">MÊS</th>
+                <th class="col-header-base">FULL YEAR</th>
+                <th class="col-header-base">AFTt</th>
+                <th class="col-header-base">VAL VENDA</th>
+                <th class="col-header-base">VEND HL</th>
+                <th class="col-header-base">VEND CAIXA</th>
+                <th class="col-header-base">TTV</th>
+                <th class="col-header-base">CAIXA</th>
+
+                <th class="col-header-projetado">CMV</th>
+                <th class="col-header-projetado">CMV x UMB</th>
+                <th class="col-header-projetado">MKUP%</th>
+                <th class="col-header-projetado">BM%</th>
+                <th class="col-header-projetado">MKUP PROJETADA</th>
+                <th class="col-header-projetado">ROB PROJETADO</th>
+                <th class="col-header-projetado">MBV PROJETADO</th>
+
+                <th class="col-header-realizado">ROB PROJETADO</th>
+                <th class="col-header-realizado">CMV TOTAL</th>
+                <th class="col-header-realizado">MBV PROJETADO</th>
+                <th class="col-header-realizado">MARGEM PROJETADO</th>
+
+                <th class="col-header-real-amarelo">ROB REAL</th>
+                <th class="col-header-real-amarelo">MBV REAL</th>
+                <th class="col-header-real-amarelo">MARGEM REAL</th>
+              </tr>
+            </thead>
+            <tbody id="corpoTabelaResumo">
+              <tr>
+                <td colspan="29" class="empty-row-msg" id="mensagemTabelaResumo">
+                  Carregando registros agrupados por SKU e MÊS...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Bloco: SKU's não localizados na Base -->
+      <section class="resumo-card" id="blocoSkuNaoLocalizados">
+        <h2 class="resumo-title-alerta">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          SKU's não localizados na Base
+        </h2>
+
+        <div class="table-scroll-container">
+          <table class="resumo-table nao-loc-table" id="tabelaSkuNaoLocalizados">
+            <thead>
+              <tr>
+                <th colspan="8" class="group-header-vazio">DO PLANO / VOLUME</th>
+              </tr>
+              <tr>
+                <th id="thNaoLocSku" class="col-header-base sticky-col-1">SKU</th>
+                <th id="thNaoLocMarca" class="col-header-base sticky-col-2">MARCA</th>
+                <th class="col-header-base">SABOR</th>
+                <th class="col-header-base">PACKTYPE MERCHAN</th>
+                <th class="col-header-base">PACKTYPE</th>
+                <th class="col-header-base">EMBALAGEM</th>
+                <th class="col-header-base">MÊS</th>
+                <th class="col-header-base">FULL YEAR</th>
+              </tr>
+            </thead>
+            <tbody id="corpoTabelaNaoLocalizados">
+              <tr>
+                <td colspan="8" class="empty-row-msg">
+                  Carregando SKU's não localizados na Base...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== SUBMENU 2: GRÁFICOS ==================== -->
+    <div id="secaoSubmenuGraficos" class="aba-conteudo aba-oculta">
+      <!-- 1ª linha: 4 cartões de resumo -->
+      <section class="resumo-card">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-titulo">VOLUME HL PROPOSTO</span>
+            <span class="kpi-valor" id="kpiVolumeHlProposto">-</span>
+            <span class="kpi-sub">Soma de FULL YEAR (hL)</span>
+          </div>
+          <div class="kpi-card kpi-azul">
+            <span class="kpi-titulo">VOLUME HL REALIZADO</span>
+            <span class="kpi-valor" id="kpiVolumeHlRealizado">-</span>
+            <span class="kpi-sub" id="kpiVolumeHlSub">Soma de VEND HL (hL)</span>
+          </div>
+          <div class="kpi-card kpi-amarelo">
+            <span class="kpi-titulo">VOLUME CAIXA PROPOSTO</span>
+            <span class="kpi-valor" id="kpiVolumeCaixaProposto">-</span>
+            <span class="kpi-sub">Soma direta dos valores de CAIXA (cx)</span>
+          </div>
+          <div class="kpi-card kpi-azul">
+            <span class="kpi-titulo">VOLUME CAIXA REALIZADO</span>
+            <span class="kpi-valor" id="kpiVolumeCaixaRealizado">-</span>
+            <span class="kpi-sub" id="kpiVolumeCaixaSub">Soma de VEND CAIXA (cx)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2ª linha: 2 gráficos de volume mês a mês -->
+      <div class="charts-grid">
+        <section class="resumo-card">
+          <div class="chart-box-header">
+            <div>
+              <h2 class="chart-box-title">
+                <i class="fa-solid fa-chart-bar" style="color: #006633;"></i>
+                Volume em hL: Proposto (FULL YEAR) vs. Realizado (VEND HL)
+              </h2>
+              <p class="chart-box-sub">Comparativo mês a mês em hectolitros (hL) entre o volume proposto e o volume realizado.</p>
+            </div>
+          </div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="graficoVolumeMensal"></canvas>
+          </div>
+        </section>
+
+        <section class="resumo-card">
+          <div class="chart-box-header">
+            <div>
+              <h2 class="chart-box-title">
+                <i class="fa-solid fa-boxes-stacked" style="color: #006633;"></i>
+                Volume em Caixas: Proposto (CAIXA) vs. Realizado (VEND CAIXA)
+              </h2>
+              <p class="chart-box-sub">Comparativo mês a mês em caixas (cx) somando diretamente os valores apresentados de CAIXA.</p>
+            </div>
+          </div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="graficoCaixaMensal"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- 3ª linha: 2 gráficos separados — ROB (Projetado x Real) e MBV (Projetado x Real) -->
+      <div class="charts-grid">
+        <section class="resumo-card">
+          <div class="chart-box-header">
+            <div>
+              <h2 class="chart-box-title">
+                <i class="fa-solid fa-sack-dollar" style="color: #006633;"></i>
+                ROB: Projetado vs. Real
+              </h2>
+              <p class="chart-box-sub" id="subtituloRobComparativo">
+                Comparativo acumulado de ROB PROJETADO e ROB REAL conforme os filtros selecionados.
+              </p>
+            </div>
+          </div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="graficoRobComparativo"></canvas>
+          </div>
+        </section>
+
+        <section class="resumo-card">
+          <div class="chart-box-header">
+            <div>
+              <h2 class="chart-box-title">
+                <i class="fa-solid fa-chart-line" style="color: #16a34a;"></i>
+                MBV: Projetado vs. Real
+              </h2>
+              <p class="chart-box-sub" id="subtituloMbvComparativo">
+                Comparativo acumulado de MBV PROJETADO e MBV REAL conforme os filtros selecionados.
+              </p>
+            </div>
+          </div>
+          <div class="chart-canvas-wrapper">
+            <canvas id="graficoMbvComparativo"></canvas>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script>
+    const API_BASE_URL = window.location.port === '5500' ? 'http://localhost:3000' : '';
+    const SKUS_NAO_LOCALIZADOS = new Set([
+      '674152', '674153', '674252',
+      'NPI115', 'NPI116', 'NPI117', 'NPI118', 'NPI119',
+      'NPI122', 'NPI123', 'NPI142', 'NPI144'
+    ]);
+
+    let dadosAnoAtual = [];
+    let abaAtivaResultados = 'dados';
+
+    let chartVolumeMensal = null;
+    let chartCaixaMensal = null;
+    let chartRobComparativo = null;
+    let chartMbvComparativo = null;
+
+    function ehSkuNaoLocalizado(sku) {
+      const codigo = String(sku || '').trim().toUpperCase();
+      return SKUS_NAO_LOCALIZADOS.has(codigo);
+    }
+
+    function alternarSubmenuResultados(aba) {
+      abaAtivaResultados = aba === 'graficos' ? 'graficos' : 'dados';
+
+      const secaoDados = document.getElementById('secaoSubmenuDados');
+      const secaoGraficos = document.getElementById('secaoSubmenuGraficos');
+      const btnDados = document.getElementById('btnSubmenuDados');
+      const btnGraficos = document.getElementById('btnSubmenuGraficos');
+
+      if (abaAtivaResultados === 'graficos') {
+        secaoDados?.classList.add('aba-oculta');
+        secaoGraficos?.classList.remove('aba-oculta');
+        btnDados?.classList.remove('active');
+        btnGraficos?.classList.add('active');
+        atualizarGraficosComFiltrosAtuais();
+      } else {
+        secaoGraficos?.classList.add('aba-oculta');
+        secaoDados?.classList.remove('aba-oculta');
+        btnGraficos?.classList.remove('active');
+        btnDados?.classList.add('active');
+        requestAnimationFrame(atualizarPosicaoColunasCongeladas);
+      }
+    }
+
+    function atualizarPosicaoColunasCongeladas() {
+      const thSku = document.getElementById('thColSku');
+      if (thSku) {
+        const larguraSku = Math.ceil(thSku.getBoundingClientRect().width);
+        if (larguraSku > 0) {
+          document.documentElement.style.setProperty('--sticky-col2-left', `${larguraSku}px`);
+        }
+      }
+
+      const thNaoLocSku = document.getElementById('thNaoLocSku');
+      if (thNaoLocSku) {
+        const larguraNaoLocSku = Math.ceil(thNaoLocSku.getBoundingClientRect().width);
+        if (larguraNaoLocSku > 0) {
+          document.documentElement.style.setProperty('--nao-loc-sticky-col2-left', `${larguraNaoLocSku}px`);
+        }
+      }
+    }
+
+    function obterUsuarioLogado() {
+      try {
+        const raw = localStorage.getItem('usuarioLogado');
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        console.error('Erro ao ler sessão:', err);
+        return null;
+      }
+    }
+
+    function logoutSistema() {
+      localStorage.removeItem('usuarioLogado');
+      window.location.href = '/Password.html';
+    }
+
+    function escaparHtml(valor) {
+      return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatarNumeroBR(valor, casas = 2) {
+      const num = Number(valor || 0);
+      return num.toLocaleString('pt-BR', {
+        minimumFractionDigits: casas,
+        maximumFractionDigits: casas
+      });
+    }
+
+    function formatarCompactoBR(valor) {
+      const num = Number(valor || 0);
+      const abs = Math.abs(num);
+      if (abs >= 1_000_000) {
+        return `${(num / 1_000_000).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}M`;
+      }
+      if (abs >= 1_000) {
+        return `${(num / 1_000).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}k`;
+      }
+      return num.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+    }
+
+    function formatarMoedaOuNumeroOpcional(valor, casas = 2) {
+      if (valor === null || valor === undefined || Number.isNaN(Number(valor))) {
+        return '<span style="color:#9ca3af;">-</span>';
+      }
+      return formatarNumeroBR(Number(valor), casas);
+    }
+
+    function normalizarValorPercentual(valor) {
+      if (valor === null || valor === undefined || Number.isNaN(Number(valor))) {
+        return null;
+      }
+      const num = Number(valor);
+      return Math.abs(num) < 1 && num !== 0 ? num * 100 : num;
+    }
+
+    function formatarPercentualOpcional(valor) {
+      const pct = normalizarValorPercentual(valor);
+      if (pct === null) {
+        return '<span style="color:#9ca3af;">-</span>';
+      }
+      return `${formatarNumeroBR(pct)}%`;
+    }
+
+    function formatarPctDireto(pct) {
+      if (pct === null || pct === undefined || !Number.isFinite(Number(pct))) {
+        return '<span style="color:#9ca3af;">-</span>';
+      }
+      return `${formatarNumeroBR(Number(pct))}%`;
+    }
+
+    // ==================== LEITURA DIRETA DO VALOR APRESENTADO ====================
+    function parseNumeroCelulaTabela(texto) {
+      if (texto === null || texto === undefined) return 0;
+      const limpo = String(texto).trim();
+      if (!limpo || limpo === '-') return 0;
+
+      const normalizado = limpo
+        .replace(/\s+/g, '')
+        .replace(/\./g, '')
+        .replace(',', '.')
+        .replace(/[^\d.-]/g, '');
+
+      const num = Number(normalizado);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    // Índices das colunas em #tabelaResumoAbp:
+    // 7 = MÊS | 8 = FULL YEAR | 11 = VEND HL | 12 = VEND CAIXA | 14 = CAIXA
+    function somarColunaDaTabela(indiceColuna) {
+      const linhasTr = document.querySelectorAll('#corpoTabelaResumo tr');
+      let somaCentavos = 0;
+
+      linhasTr.forEach((tr) => {
+        const celulas = tr.querySelectorAll('td');
+        if (!celulas || celulas.length <= indiceColuna) return;
+        const valor = parseNumeroCelulaTabela(celulas[indiceColuna].textContent);
+        somaCentavos += Math.round(valor * 100);
+      });
+
+      return somaCentavos / 100;
+    }
+
+    function agruparColunasTabelaPorMes() {
+      const linhasTr = document.querySelectorAll('#corpoTabelaResumo tr');
+      const mapaMeses = new Map();
+
+      linhasTr.forEach((tr) => {
+        const celulas = tr.querySelectorAll('td');
+        if (!celulas || celulas.length < 15) return;
+
+        const mesKey = String(celulas[7].textContent || 'N/D').trim();
+        const fullYearCent = Math.round(parseNumeroCelulaTabela(celulas[8].textContent) * 100);
+        const vendHlCent = Math.round(parseNumeroCelulaTabela(celulas[11].textContent) * 100);
+        const vendCaixaCent = Math.round(parseNumeroCelulaTabela(celulas[12].textContent) * 100);
+        const caixaCent = Math.round(parseNumeroCelulaTabela(celulas[14].textContent) * 100);
+
+        if (!mapaMeses.has(mesKey)) {
+          mapaMeses.set(mesKey, {
+            fullYearCent: 0,
+            vendHlCent: 0,
+            caixaCent: 0,
+            vendCaixaCent: 0
+          });
+        }
+
+        const acc = mapaMeses.get(mesKey);
+        acc.fullYearCent += fullYearCent;
+        acc.vendHlCent += vendHlCent;
+        acc.caixaCent += caixaCent;
+        acc.vendCaixaCent += vendCaixaCent;
+      });
+
+      const resultado = new Map();
+      mapaMeses.forEach((vals, mes) => {
+        resultado.set(mes, {
+          fullYear: vals.fullYearCent / 100,
+          vendHl: vals.vendHlCent / 100,
+          caixaProposto: vals.caixaCent / 100,
+          vendCaixa: vals.vendCaixaCent / 100
+        });
+      });
+
+      return resultado;
+    }
+
+    // Extrai o volume em mL da coluna EMBALAGEM (ex.: "350 ML" -> 350, "1 L" -> 1000)
+    function extrairVolumeEmbalagemMl(embalagem) {
+      if (embalagem === null || embalagem === undefined) return null;
+      if (typeof embalagem === 'number') {
+        return Number.isFinite(embalagem) && embalagem > 0 ? embalagem : null;
+      }
+
+      const texto = String(embalagem).trim().toUpperCase();
+      if (!texto) return null;
+
+      const match = texto.match(/(\d+(?:[.,]\d+)?)/);
+      if (!match) return null;
+
+      const valor = Number(match[1].replace(',', '.'));
+      if (!Number.isFinite(valor) || valor <= 0) return null;
+
+      if (/\bL(?:ITRO|ITROS)?\b/.test(texto) && !/ML/.test(texto)) {
+        return valor * 1000;
+      }
+
+      return valor;
+    }
+
+    // FAT CONV = qtd (tabela cmv) * (quantidade em mL da coluna embalagem / 100000) -> hL/caixa
+    function calcularFatConv(item) {
+      const volumeMl = extrairVolumeEmbalagemMl(item.embalagem);
+      const qtdRaw = item.qtd ?? item.qtd_cmv ?? item.cmv_qtd ?? null;
+
+      if (qtdRaw !== null && qtdRaw !== undefined && qtdRaw !== '') {
+        const qtd = Number(qtdRaw);
+        if (Number.isFinite(qtd) && qtd > 0 && volumeMl !== null) {
+          return qtd * (volumeMl / 100000);
+        }
+      }
+
+      const fullYear = Number(item.full_year);
+      const caixa = Number(item.caixa);
+      if (Number.isFinite(fullYear) && fullYear > 0 && Number.isFinite(caixa) && caixa > 0) {
+        return fullYear / caixa;
+      }
+
+      return null;
+    }
+
+    // VEND HL = VEND CAIXA * FAT CONV
+    function calcularVendHl(item, fatConvParam = null) {
+      const fatConv = fatConvParam !== null ? fatConvParam : calcularFatConv(item);
+      const vendCaixa = Number(item.vend_caixa ?? 0);
+
+      if (fatConv !== null && Number.isFinite(fatConv) && Number.isFinite(vendCaixa)) {
+        return vendCaixa * fatConv;
+      }
+
+      if (item.vend_hl !== null && item.vend_hl !== undefined && Number.isFinite(Number(item.vend_hl))) {
+        return Number(item.vend_hl);
+      }
+
+      return 0;
+    }
+
+    function calcularCmvXUmb(item) {
+      if (
+        item.cmv === null ||
+        item.cmv === undefined ||
+        item.caixa === null ||
+        item.caixa === undefined
+      ) {
+        return null;
+      }
+      const cmv = Number(item.cmv);
+      const caixa = Number(item.caixa);
+      if (!Number.isFinite(cmv) || !Number.isFinite(caixa)) {
+        return null;
+      }
+      return cmv * caixa;
+    }
+
+    function calcularMkupProjetada(item) {
+      const mkup = normalizarValorPercentual(item.mkup_pct);
+      const bm = normalizarValorPercentual(item.bm_pct);
+      if (mkup === null && bm === null) return null;
+      return (mkup || 0) + (bm || 0);
+    }
+
+    function calcularRobProjetado(item, cmvXUmbParam = null, mkupProjParam = null) {
+      const cmvXUmb = cmvXUmbParam !== null ? cmvXUmbParam : calcularCmvXUmb(item);
+      const mkupProj = mkupProjParam !== null ? mkupProjParam : calcularMkupProjetada(item);
+      if (cmvXUmb === null || !Number.isFinite(cmvXUmb) || mkupProj === null || !Number.isFinite(mkupProj)) {
+        return null;
+      }
+      return (cmvXUmb * (mkupProj / 100)) + cmvXUmb;
+    }
+
+    function calcularMbvProjetado(item, cmvXUmbParam = null, robProjParam = null) {
+      const cmvXUmb = cmvXUmbParam !== null ? cmvXUmbParam : calcularCmvXUmb(item);
+      const robProj = robProjParam !== null ? robProjParam : calcularRobProjetado(item, cmvXUmb);
+      if (robProj === null || !Number.isFinite(robProj) || cmvXUmb === null || !Number.isFinite(cmvXUmb)) {
+        return null;
+      }
+      return robProj - cmvXUmb;
+    }
+
+    function calcularRobProjetadoRealizado(item) {
+      if (
+        item.caixa === null ||
+        item.caixa === undefined ||
+        item.ttv === null ||
+        item.ttv === undefined
+      ) {
+        return null;
+      }
+      const caixa = Number(item.caixa);
+      const ttv = Number(item.ttv);
+      if (!Number.isFinite(caixa) || !Number.isFinite(ttv)) {
+        return null;
+      }
+      return caixa * ttv;
+    }
+
+    function calcularCmvTotalRealizado(item) {
+      if (
+        item.cmv === null ||
+        item.cmv === undefined ||
+        item.vend_caixa === null ||
+        item.vend_caixa === undefined
+      ) {
+        return null;
+      }
+      const cmv = Number(item.cmv);
+      const vendCaixa = Number(item.vend_caixa);
+      if (!Number.isFinite(cmv) || !Number.isFinite(vendCaixa)) {
+        return null;
+      }
+      return cmv * vendCaixa;
+    }
+
+    function calcularMbvProjetadoRealizado(item, robRealizadoParam = null, cmvTotalParam = null) {
+      const robRealizado = robRealizadoParam !== null ? robRealizadoParam : calcularRobProjetadoRealizado(item);
+      const cmvTotal = cmvTotalParam !== null ? cmvTotalParam : calcularCmvTotalRealizado(item);
+      if (
+        robRealizado === null ||
+        !Number.isFinite(robRealizado) ||
+        cmvTotal === null ||
+        !Number.isFinite(cmvTotal)
+      ) {
+        return null;
+      }
+      return robRealizado - cmvTotal;
+    }
+
+    function calcularMargemProjetadoRealizado(item, mbvRealizadoParam = null, robRealizadoParam = null) {
+      const robRealizado = robRealizadoParam !== null ? robRealizadoParam : calcularRobProjetadoRealizado(item);
+      const mbvRealizado = mbvRealizadoParam !== null ? mbvRealizadoParam : calcularMbvProjetadoRealizado(item, robRealizado);
+      if (
+        mbvRealizado === null ||
+        !Number.isFinite(mbvRealizado) ||
+        robRealizado === null ||
+        !Number.isFinite(robRealizado) ||
+        robRealizado === 0
+      ) {
+        return null;
+      }
+      return (mbvRealizado / robRealizado) * 100;
+    }
+
+    function calcularRobReal(item) {
+      const valVenda = Number(item.val_venda ?? 0);
+      const aftt = Number(item.aftt ?? 0);
+      if (!Number.isFinite(valVenda) || !Number.isFinite(aftt)) {
+        return null;
+      }
+      return valVenda - aftt;
+    }
+
+    function calcularMbvReal(item, robRealParam = null, cmvTotalParam = null) {
+      const robReal = robRealParam !== null ? robRealParam : calcularRobReal(item);
+      const cmvTotal = cmvTotalParam !== null ? cmvTotalParam : calcularCmvTotalRealizado(item);
+      if (
+        robReal === null ||
+        !Number.isFinite(robReal) ||
+        cmvTotal === null ||
+        !Number.isFinite(cmvTotal)
+      ) {
+        return null;
+      }
+      return robReal - cmvTotal;
+    }
+
+    function calcularMargemReal(item, mbvRealParam = null, robRealParam = null) {
+      const robReal = robRealParam !== null ? robRealParam : calcularRobReal(item);
+      const mbvReal = mbvRealParam !== null ? mbvRealParam : calcularMbvReal(item, robReal);
+      if (
+        mbvReal === null ||
+        !Number.isFinite(mbvReal) ||
+        robReal === null ||
+        !Number.isFinite(robReal) ||
+        robReal === 0
+      ) {
+        return null;
+      }
+      return (mbvReal / robReal) * 100;
+    }
+
+    function ordenarMeses(meses) {
+      const ordem = {
+        'JAN': 1, 'JANEIRO': 1, '01': 1, '1': 1,
+        'FEV': 2, 'FEVEREIRO': 2, '02': 2, '2': 2,
+        'MAR': 3, 'MARÇO': 3, 'MARCO': 3, '03': 3, '3': 3,
+        'ABR': 4, 'ABRIL': 4, '04': 4, '4': 4,
+        'MAI': 5, 'MAIO': 5, '05': 5, '5': 5,
+        'JUN': 6, 'JUNHO': 6, '06': 6, '6': 6,
+        'JUL': 7, 'JULHO': 7, '07': 7, '7': 7,
+        'AGO': 8, 'AGOSTO': 8, '08': 8, '8': 8,
+        'SET': 9, 'SETEMBRO': 9, '09': 9, '9': 9,
+        'OUT': 10, 'OUTUBRO': 10, '10': 10,
+        'NOV': 11, 'NOVEMBRO': 11, '11': 11,
+        'DEZ': 12, 'DEZEMBRO': 12, '12': 12
+      };
+
+      return [...meses].sort((a, b) => {
+        const ka = ordem[String(a).trim().toUpperCase()] ?? 99;
+        const kb = ordem[String(b).trim().toUpperCase()] ?? 99;
+        if (ka !== kb) return ka - kb;
+        return String(a).localeCompare(String(b), 'pt-BR');
+      });
+    }
+
+    function popularFiltroMeses(linhas) {
+      const selectMes = document.getElementById('filtroMesResumo');
+      if (!selectMes) return;
+
+      const mesAnterior = selectMes.value;
+      const mesesUnicos = ordenarMeses(
+        Array.from(new Set(linhas.map((l) => String(l.mes || '').trim()).filter(Boolean)))
+      );
+
+      selectMes.innerHTML =
+        '<option value="">Todos os meses</option>' +
+        mesesUnicos.map((m) => `<option value="${escaparHtml(m)}">${escaparHtml(m)}</option>`).join('');
+
+      if (mesAnterior && mesesUnicos.includes(mesAnterior)) {
+        selectMes.value = mesAnterior;
+      } else {
+        selectMes.value = '';
+      }
+    }
+
+    function obterLinhasFiltradas() {
+      const mesSelecionado = (document.getElementById('filtroMesResumo')?.value || '').trim();
+      const termoBusca = (document.getElementById('filtroBuscaResumo')?.value || '').trim().toLowerCase();
+
+      return dadosAnoAtual.filter((item) => {
+        if (mesSelecionado && String(item.mes || '').trim() !== mesSelecionado) {
+          return false;
+        }
+        if (termoBusca) {
+          const skuTexto = String(item.sku || '').toLowerCase();
+          const marcaTexto = String(item.marca || '').toLowerCase();
+          const saborTexto = String(item.sabor || '').toLowerCase();
+          if (
+            !skuTexto.includes(termoBusca) &&
+            !marcaTexto.includes(termoBusca) &&
+            !saborTexto.includes(termoBusca)
+          ) {
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function valorNumericoExcel(val, casas = 4) {
+      if (val === null || val === undefined || val === '' || !Number.isFinite(Number(val))) {
+        return null;
+      }
+      return Number(Number(val).toFixed(casas));
+    }
+
+    function baixarExcelResumoDados() {
+      if (window.SistemaPermissoes && !window.SistemaPermissoes.temPermissao('exportar_dados')) {
+        return;
+      }
+
+      const filtradas = obterLinhasFiltradas();
+      const linhasPrincipais = filtradas.filter((item) => !ehSkuNaoLocalizado(item.sku));
+
+      if (!linhasPrincipais || linhasPrincipais.length === 0) {
+        alert('Não há dados disponíveis no primeiro quadro para exportar com os filtros selecionados.');
+        return;
+      }
+
+      const linhaGrupos = [
+        'DADOS', '',
+        'DO PLANO / VOLUME', '', '', '', '', '', '', '', '', '', '', '', '',
+        'Projetado', '', '', '', '', '', '',
+        'Real projetado', '', '', '',
+        'Realizado', '', ''
+      ];
+
+      const linhaCabecalhos = [
+        'SKU',
+        'MARCA',
+        'SABOR',
+        'PACKTYPE MERCHAN',
+        'PACKTYPE',
+        'EMBALAGEM',
+        'FAT CONV',
+        'MÊS',
+        'FULL YEAR',
+        'AFTt',
+        'VAL VENDA',
+        'VEND HL',
+        'VEND CAIXA',
+        'TTV',
+        'CAIXA',
+        'CMV',
+        'CMV x UMB',
+        'MKUP%',
+        'BM%',
+        'MKUP PROJETADA',
+        'ROB PROJETADO',
+        'MBV PROJETADO',
+        'ROB PROJETADO',
+        'CMV TOTAL',
+        'MBV PROJETADO',
+        'MARGEM PROJETADO',
+        'ROB REAL',
+        'MBV REAL',
+        'MARGEM REAL'
+      ];
+
+      const linhasDados = linhasPrincipais.map((item) => {
+        const fatConv = calcularFatConv(item);
+        const vendHlCalc = calcularVendHl(item, fatConv);
+        const cmvXUmb = calcularCmvXUmb(item);
+        const mkupProj = calcularMkupProjetada(item);
+        const robProj = calcularRobProjetado(item, cmvXUmb, mkupProj);
+        const mbvProj = calcularMbvProjetado(item, cmvXUmb, robProj);
+
+        const robProjRealizado = calcularRobProjetadoRealizado(item);
+        const cmvTotalRealizado = calcularCmvTotalRealizado(item);
+        const mbvProjRealizado = calcularMbvProjetadoRealizado(item, robProjRealizado, cmvTotalRealizado);
+        const margemProjRealizado = calcularMargemProjetadoRealizado(item, mbvProjRealizado, robProjRealizado);
+
+        const robReal = calcularRobReal(item);
+        const mbvReal = calcularMbvReal(item, robReal, cmvTotalRealizado);
+        const margemReal = calcularMargemReal(item, mbvReal, robReal);
+
+        const mkupPctNorm = normalizarValorPercentual(item.mkup_pct);
+        const bmPctNorm = normalizarValorPercentual(item.bm_pct);
+        const mkupProjNorm = normalizarValorPercentual(mkupProj);
+
+        return [
+          String(item.sku ?? ''),
+          String(item.marca ?? ''),
+          String(item.sabor ?? ''),
+          String(item.packtype_merchan ?? ''),
+          String(item.packtype ?? ''),
+          String(item.embalagem ?? ''),
+          valorNumericoExcel(fatConv, 6),
+          String(item.mes ?? ''),
+          valorNumericoExcel(item.full_year ?? 0),
+          valorNumericoExcel(item.aftt ?? 0),
+          valorNumericoExcel(item.val_venda ?? 0),
+          valorNumericoExcel(vendHlCalc),
+          valorNumericoExcel(item.vend_caixa ?? 0),
+          valorNumericoExcel(item.ttv),
+          valorNumericoExcel(item.caixa),
+          valorNumericoExcel(item.cmv),
+          valorNumericoExcel(cmvXUmb),
+          valorNumericoExcel(mkupPctNorm),
+          valorNumericoExcel(bmPctNorm),
+          valorNumericoExcel(mkupProjNorm),
+          valorNumericoExcel(robProj),
+          valorNumericoExcel(mbvProj),
+          valorNumericoExcel(robProjRealizado),
+          valorNumericoExcel(cmvTotalRealizado),
+          valorNumericoExcel(mbvProjRealizado),
+          valorNumericoExcel(margemProjRealizado),
+          valorNumericoExcel(robReal),
+          valorNumericoExcel(mbvReal),
+          valorNumericoExcel(margemReal)
+        ];
+      });
+
+      const anoSelecionado = (document.getElementById('filtroAnoResumo')?.value || 'Geral').trim();
+      const mesSelecionado = (document.getElementById('filtroMesResumo')?.value || 'Todos_Meses').trim();
+
+      if (typeof XLSX !== 'undefined') {
+        const aoa = [linhaGrupos, linhaCabecalhos, ...linhasDados];
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+        ws['!merges'] = [
+          { s: { r: 0, c: 0 }, e: { r: 0, c: 1 } },   // DADOS
+          { s: { r: 0, c: 2 }, e: { r: 0, c: 14 } },  // DO PLANO / VOLUME
+          { s: { r: 0, c: 15 }, e: { r: 0, c: 21 } }, // Projetado
+          { s: { r: 0, c: 22 }, e: { r: 0, c: 25 } }, // Real projetado
+          { s: { r: 0, c: 26 }, e: { r: 0, c: 28 } }  // Realizado
+        ];
+
+        ws['!cols'] = linhaCabecalhos.map((cab, idx) => ({
+          wch: idx <= 5 ? Math.max(cab.length + 4, 15) : Math.max(cab.length + 3, 13)
+        }));
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Resumo Plano ABP');
+        XLSX.writeFile(wb, `Resumo_Plano_ABP_${anoSelecionado}_${mesSelecionado}.xlsx`);
+        return;
+      }
+
+      const escaparCsv = (v) => {
+        if (v === null || v === undefined) return '';
+        const str = typeof v === 'number' ? v.toLocaleString('pt-BR', { useGrouping: false }) : String(v);
+        return `"${str.replace(/"/g, '""')}"`;
+      };
+      const csvConteudo = [linhaGrupos, linhaCabecalhos, ...linhasDados]
+        .map((r) => r.map(escaparCsv).join(';'))
+        .join('\r\n');
+      const blob = new Blob(['\uFEFF' + csvConteudo], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Resumo_Plano_ABP_${anoSelecionado}_${mesSelecionado}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function aplicarFiltrosLocais() {
+      const anoSelecionado = document.getElementById('filtroAnoResumo')?.value || '-';
+      const filtradas = obterLinhasFiltradas();
+
+      const linhasPrincipais = filtradas.filter((item) => !ehSkuNaoLocalizado(item.sku));
+      const linhasNaoLocalizadas = filtradas.filter((item) => ehSkuNaoLocalizado(item.sku));
+
+      renderizarTabelaResumo(linhasPrincipais, anoSelecionado);
+      renderizarTabelaNaoLocalizados(linhasNaoLocalizadas, anoSelecionado);
+
+      if (abaAtivaResultados === 'graficos') {
+        renderizarGraficos(linhasPrincipais);
+      }
+    }
+
+    function atualizarGraficosComFiltrosAtuais() {
+      const filtradas = obterLinhasFiltradas();
+      const linhasPrincipais = filtradas.filter((item) => !ehSkuNaoLocalizado(item.sku));
+      renderizarGraficos(linhasPrincipais);
+    }
+
+    function renderizarGraficos(linhas) {
+      const totalPlanoHl = somarColunaDaTabela(8);       // Coluna FULL YEAR
+      const totalVendHl = somarColunaDaTabela(11);       // Coluna VEND HL
+      const totalVendCaixa = somarColunaDaTabela(12);    // Coluna VEND CAIXA
+      const totalCaixaProposto = somarColunaDaTabela(14); // Coluna CAIXA
+
+      const aderenciaHl = totalPlanoHl > 0 ? (totalVendHl / totalPlanoHl) * 100 : 0;
+      const aderenciaCaixa = totalCaixaProposto > 0 ? (totalVendCaixa / totalCaixaProposto) * 100 : 0;
+
+      document.getElementById('kpiVolumeHlProposto').innerText = `${formatarNumeroBR(totalPlanoHl)} hL`;
+      document.getElementById('kpiVolumeHlRealizado').innerText = `${formatarNumeroBR(totalVendHl)} hL`;
+      document.getElementById('kpiVolumeHlSub').innerText =
+        `Soma de VEND HL | Aderência: ${formatarNumeroBR(aderenciaHl)}%`;
+
+      document.getElementById('kpiVolumeCaixaProposto').innerText = `${formatarNumeroBR(totalCaixaProposto)} cx`;
+      document.getElementById('kpiVolumeCaixaRealizado').innerText = `${formatarNumeroBR(totalVendCaixa)} cx`;
+      document.getElementById('kpiVolumeCaixaSub').innerText =
+        `Soma de VEND CAIXA | Aderência: ${formatarNumeroBR(aderenciaCaixa)}%`;
+
+      const porMesTabela = agruparColunasTabelaPorMes();
+
+      // Totais acumulados de ROB (Projetado x Real) e MBV (Projetado x Real)
+      let totalRobProjetado = 0;
+      let totalMbvProjetado = 0;
+      let totalRobReal = 0;
+      let totalMbvReal = 0;
+
+      linhas.forEach((item) => {
+        const cmvXUmb = calcularCmvXUmb(item);
+        const mkupProj = calcularMkupProjetada(item);
+        const robProj = calcularRobProjetado(item, cmvXUmb, mkupProj) || 0;
+        const mbvProj = calcularMbvProjetado(item, cmvXUmb, robProj) || 0;
+
+        const cmvTotal = calcularCmvTotalRealizado(item) || 0;
+        const robReal = calcularRobReal(item) || 0;
+        const mbvReal = calcularMbvReal(item, robReal, cmvTotal) || 0;
+
+        totalRobProjetado += robProj;
+        totalMbvProjetado += mbvProj;
+        totalRobReal += robReal;
+        totalMbvReal += mbvReal;
+      });
+
+      const anoSel = (document.getElementById('filtroAnoResumo')?.value || '').trim();
+      const mesSel = (document.getElementById('filtroMesResumo')?.value || '').trim();
+      const escopo = mesSel ? `Ano ${anoSel} — Mês ${mesSel}` : `Ano ${anoSel || 'selecionado'} (Todos os meses)`;
+
+      const subRob = document.getElementById('subtituloRobComparativo');
+      if (subRob) {
+        subRob.innerText =
+          `${escopo} | ROB Projetado: R$ ${formatarNumeroBR(totalRobProjetado)} • ROB Real: R$ ${formatarNumeroBR(totalRobReal)}`;
+      }
+
+      const subMbv = document.getElementById('subtituloMbvComparativo');
+      if (subMbv) {
+        subMbv.innerText =
+          `${escopo} | MBV Projetado: R$ ${formatarNumeroBR(totalMbvProjetado)} • MBV Real: R$ ${formatarNumeroBR(totalMbvReal)}`;
+      }
+
+      if (typeof Chart === 'undefined') return;
+
+      const mesesOrdenados = ordenarMeses(Array.from(porMesTabela.keys()));
+      const seriePlanoHl = mesesOrdenados.map((m) => porMesTabela.get(m)?.fullYear ?? 0);
+      const serieVendHl = mesesOrdenados.map((m) => porMesTabela.get(m)?.vendHl ?? 0);
+      const serieCaixaProposto = mesesOrdenados.map((m) => porMesTabela.get(m)?.caixaProposto ?? 0);
+      const serieVendCaixa = mesesOrdenados.map((m) => porMesTabela.get(m)?.vendCaixa ?? 0);
+
+      const ctxVol = document.getElementById('graficoVolumeMensal');
+      if (ctxVol) {
+        if (chartVolumeMensal) chartVolumeMensal.destroy();
+        chartVolumeMensal = new Chart(ctxVol, {
+          type: 'bar',
+          data: {
+            labels: mesesOrdenados,
+            datasets: [
+              {
+                label: 'Proposto - FULL YEAR (hL)',
+                data: seriePlanoHl,
+                backgroundColor: '#9ca3af',
+                borderRadius: 4
+              },
+              {
+                label: 'Realizado - VEND HL (hL)',
+                data: serieVendHl,
+                backgroundColor: '#006633',
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top' },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${formatarNumeroBR(ctx.parsed.y)} hL`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { callback: (val) => formatarCompactoBR(val) }
+              }
+            }
+          }
+        });
+      }
+
+      const ctxCaixa = document.getElementById('graficoCaixaMensal');
+      if (ctxCaixa) {
+        if (chartCaixaMensal) chartCaixaMensal.destroy();
+        chartCaixaMensal = new Chart(ctxCaixa, {
+          type: 'bar',
+          data: {
+            labels: mesesOrdenados,
+            datasets: [
+              {
+                label: 'Proposto - CAIXA (cx)',
+                data: serieCaixaProposto,
+                backgroundColor: '#9ca3af',
+                borderRadius: 4
+              },
+              {
+                label: 'Realizado - VEND CAIXA (cx)',
+                data: serieVendCaixa,
+                backgroundColor: '#006633',
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top' },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${formatarNumeroBR(ctx.parsed.y)} cx`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { callback: (val) => formatarCompactoBR(val) }
+              }
+            }
+          }
+        });
+      }
+
+      const ctxRob = document.getElementById('graficoRobComparativo');
+      if (ctxRob) {
+        if (chartRobComparativo) chartRobComparativo.destroy();
+        chartRobComparativo = new Chart(ctxRob, {
+          type: 'bar',
+          data: {
+            labels: ['ROB PROJETADO', 'ROB REAL'],
+            datasets: [
+              {
+                label: 'ROB (R$)',
+                data: [totalRobProjetado, totalRobReal],
+                backgroundColor: ['#006633', '#1e3a8a'],
+                borderRadius: 6,
+                maxBarThickness: 120
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `R$ ${formatarNumeroBR(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: (val) => `R$ ${formatarCompactoBR(val)}`
+                }
+              }
+            }
+          }
+        });
+      }
+
+      const ctxMbv = document.getElementById('graficoMbvComparativo');
+      if (ctxMbv) {
+        if (chartMbvComparativo) chartMbvComparativo.destroy();
+        chartMbvComparativo = new Chart(ctxMbv, {
+          type: 'bar',
+          data: {
+            labels: ['MBV PROJETADO', 'MBV REAL'],
+            datasets: [
+              {
+                label: 'MBV (R$)',
+                data: [totalMbvProjetado, totalMbvReal],
+                backgroundColor: ['#16a34a', '#ca8a04'],
+                borderRadius: 6,
+                maxBarThickness: 120
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `R$ ${formatarNumeroBR(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: (val) => `R$ ${formatarCompactoBR(val)}`
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderizarTabelaResumo(linhas, anoSelecionado) {
+      const tbody = document.getElementById('corpoTabelaResumo');
+      if (!tbody) return;
+
+      if (!linhas || linhas.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="29" class="empty-row-msg">
+              Nenhum registro encontrado em <code>abp_sku</code> para o ano <strong>${escaparHtml(anoSelecionado)}</strong> com os filtros selecionados.
+            </td>
+          </tr>
+        `;
+        atualizarPosicaoColunasCongeladas();
+        return;
+      }
+
+      tbody.innerHTML = linhas
+        .map((item) => {
+          const fatConv = calcularFatConv(item);
+          const vendHlCalc = calcularVendHl(item, fatConv);
+          const cmvXUmb = calcularCmvXUmb(item);
+          const mkupProj = calcularMkupProjetada(item);
+          const robProj = calcularRobProjetado(item, cmvXUmb, mkupProj);
+          const mbvProj = calcularMbvProjetado(item, cmvXUmb, robProj);
+
+          const robProjRealizado = calcularRobProjetadoRealizado(item);
+          const cmvTotalRealizado = calcularCmvTotalRealizado(item);
+          const mbvProjRealizado = calcularMbvProjetadoRealizado(item, robProjRealizado, cmvTotalRealizado);
+          const margemProjRealizado = calcularMargemProjetadoRealizado(item, mbvProjRealizado, robProjRealizado);
+
+          const robReal = calcularRobReal(item);
+          const mbvReal = calcularMbvReal(item, robReal, cmvTotalRealizado);
+          const margemReal = calcularMargemReal(item, mbvReal, robReal);
+
+          return `
+            <tr>
+              <td class="sticky-col-1"><strong>${escaparHtml(item.sku)}</strong></td>
+              <td class="sticky-col-2">${escaparHtml(item.marca)}</td>
+              <td>${escaparHtml(item.sabor)}</td>
+              <td>${escaparHtml(item.packtype_merchan)}</td>
+              <td>${escaparHtml(item.packtype)}</td>
+              <td>${escaparHtml(item.embalagem)}</td>
+              <td class="num-col">${formatarMoedaOuNumeroOpcional(fatConv, 4)}</td>
+              <td class="center-col"><strong>${escaparHtml(item.mes)}</strong></td>
+              <td class="num-col"><strong>${formatarNumeroBR(item.full_year)}</strong></td>
+
+              <td class="num-col"><strong>${formatarNumeroBR(item.aftt)}</strong></td>
+              <td class="num-col"><strong>${formatarNumeroBR(item.val_venda)}</strong></td>
+
+              <td class="num-col"><strong>${formatarNumeroBR(vendHlCalc)}</strong></td>
+              <td class="num-col"><strong>${formatarNumeroBR(item.vend_caixa)}</strong></td>
+
+              <td class="num-col">${formatarMoedaOuNumeroOpcional(item.ttv)}</td>
+
+              <td class="num-col"><strong>${formatarMoedaOuNumeroOpcional(item.caixa)}</strong></td>
+
+              <td class="num-col">${formatarMoedaOuNumeroOpcional(item.cmv)}</td>
+              <td class="num-col"><strong>${formatarMoedaOuNumeroOpcional(cmvXUmb)}</strong></td>
+              <td class="num-col">${formatarPercentualOpcional(item.mkup_pct)}</td>
+              <td class="num-col">${formatarPercentualOpcional(item.bm_pct)}</td>
+              <td class="num-col"><strong>${formatarPercentualOpcional(mkupProj)}</strong></td>
+              <td class="num-col"><strong>${formatarMoedaOuNumeroOpcional(robProj)}</strong></td>
+              <td class="num-col"><strong>${formatarMoedaOuNumeroOpcional(mbvProj)}</strong></td>
+
+              <td class="num-col"><strong>${formatarMoedaOuNumeroOpcional(robProjRealizado)}</strong></td>
+              <td class="num-col"><strong>${formatarMoedaOuNumeroOpcional(cmvTotalRealizado)}</strong></td>
+              <td class="num-col"><strong>${formatarMoedaOuNumeroOpcional(mbvProjRealizado)}</strong></td>
+              <td class="num-col"><strong>${formatarPctDireto(margemProjRealizado)}</strong></td>
+
+              <td class="num-col cell-real-amarelo"><strong>${formatarMoedaOuNumeroOpcional(robReal)}</strong></td>
+              <td class="num-col cell-real-amarelo"><strong>${formatarMoedaOuNumeroOpcional(mbvReal)}</strong></td>
+              <td class="num-col cell-real-amarelo"><strong>${formatarPctDireto(margemReal)}</strong></td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      requestAnimationFrame(atualizarPosicaoColunasCongeladas);
+    }
+
+    function renderizarTabelaNaoLocalizados(linhas, anoSelecionado) {
+      const tbody = document.getElementById('corpoTabelaNaoLocalizados');
+      if (!tbody) return;
+
+      if (!linhas || linhas.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="empty-row-msg">
+              Nenhum SKU não localizado na base para o ano <strong>${escaparHtml(anoSelecionado)}</strong> com os filtros selecionados.
+            </td>
+          </tr>
+        `;
+        atualizarPosicaoColunasCongeladas();
+        return;
+      }
+
+      tbody.innerHTML = linhas
+        .map((item) => `
+          <tr>
+            <td class="sticky-col-1"><strong>${escaparHtml(item.sku)}</strong></td>
+            <td class="sticky-col-2">${escaparHtml(item.marca)}</td>
+            <td>${escaparHtml(item.sabor)}</td>
+            <td>${escaparHtml(item.packtype_merchan)}</td>
+            <td>${escaparHtml(item.packtype)}</td>
+            <td>${escaparHtml(item.embalagem)}</td>
+            <td class="center-col"><strong>${escaparHtml(item.mes)}</strong></td>
+            <td class="num-col"><strong>${formatarNumeroBR(item.full_year)}</strong></td>
+          </tr>
+        `)
+        .join('');
+
+      requestAnimationFrame(atualizarPosicaoColunasCongeladas);
+    }
+
+    async function carregarDadosResumoPorAno(ano) {
+      const tbody = document.getElementById('corpoTabelaResumo');
+      const tbodyNaoLoc = document.getElementById('corpoTabelaNaoLocalizados');
+      if (!ano) {
+        dadosAnoAtual = [];
+        popularFiltroMeses([]);
+        renderizarTabelaResumo([], '-');
+        renderizarTabelaNaoLocalizados([], '-');
+        if (abaAtivaResultados === 'graficos') renderizarGraficos([]);
+        return;
+      }
+
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="29" class="empty-row-msg">
+              Carregando dados de <code>abp_sku</code>, <code>base_mc</code>, <code>cmv</code> e <code>bm_percentual</code> para o ano <strong>${escaparHtml(ano)}</strong>...
+            </td>
+          </tr>
+        `;
+      }
+
+      if (tbodyNaoLoc) {
+        tbodyNaoLoc.innerHTML = `
+          <tr>
+            <td colspan="8" class="empty-row-msg">
+              Carregando SKU's não localizados na Base para o ano <strong>${escaparHtml(ano)}</strong>...
+            </td>
+          </tr>
+        `;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/resumo/abp-sku?ano=${encodeURIComponent(ano)}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Falha ao consultar resumo.');
+        }
+
+        dadosAnoAtual = Array.isArray(data.linhas) ? data.linhas : [];
+        popularFiltroMeses(dadosAnoAtual);
+        aplicarFiltrosLocais();
+      } catch (err) {
+        console.error('Erro ao carregar resumo por ano:', err);
+        dadosAnoAtual = [];
+        popularFiltroMeses([]);
+        if (tbody) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="29" class="empty-row-msg">
+                Erro ao carregar os dados do resumo: ${escaparHtml(err.message)}
+              </td>
+            </tr>
+          `;
+        }
+        if (tbodyNaoLoc) {
+          tbodyNaoLoc.innerHTML = `
+            <tr>
+              <td colspan="8" class="empty-row-msg">
+                Erro ao carregar SKU's não localizados na Base: ${escaparHtml(err.message)}
+              </td>
+            </tr>
+          `;
+        }
+        if (abaAtivaResultados === 'graficos') renderizarGraficos([]);
+      }
+    }
+
+    async function carregarAnosDisponiveis() {
+      const selectAno = document.getElementById('filtroAnoResumo');
+      if (!selectAno) return;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/resumo/anos`);
+        const data = await res.json();
+
+        const listaAnos =
+          res.ok && data.success && Array.isArray(data.anos)
+            ? data.anos
+                .map(Number)
+                .filter((n) => Number.isInteger(n) && n >= 2000)
+                .sort((a, b) => b - a)
+            : [];
+
+        if (listaAnos.length === 0) {
+          selectAno.innerHTML = '<option value="">Sem anos</option>';
+          dadosAnoAtual = [];
+          popularFiltroMeses([]);
+          renderizarTabelaResumo([], '-');
+          renderizarTabelaNaoLocalizados([], '-');
+          return;
+        }
+
+        selectAno.innerHTML = listaAnos
+          .map((ano) => `<option value="${ano}">${ano}</option>`)
+          .join('');
+
+        selectAno.value = String(listaAnos[0]);
+        await aoAlterarAnoResumo();
+      } catch (err) {
+        console.error('Erro ao carregar anos disponíveis de abp_sku:', err);
+        selectAno.innerHTML = '<option value="">Erro</option>';
+        dadosAnoAtual = [];
+        popularFiltroMeses([]);
+        renderizarTabelaResumo([], '-');
+        renderizarTabelaNaoLocalizados([], '-');
+      }
+    }
+
+    async function aoAlterarAnoResumo() {
+      const selectAno = document.getElementById('filtroAnoResumo');
+      const anoSelecionado = selectAno ? selectAno.value : '';
+      await carregarDadosResumoPorAno(anoSelecionado);
+    }
+
+    async function carregarLayout() {
+      const usuario = obterUsuarioLogado();
+
+      try {
+        const [resHeader, resFooter] = await Promise.all([
+          fetch('/Layout/Cabecalho/header.html'),
+          fetch('/Layout/Rodape/footer.html')
+        ]);
+
+        if (resHeader.ok) {
+          const headerContainer = document.getElementById('header-container');
+          headerContainer.innerHTML = await resHeader.text();
+          if (usuario && usuario.nome) {
+            const primeiroNome = String(usuario.nome).trim().split(' ')[0];
+            const elNome = document.getElementById('userFirstName');
+            if (elNome) elNome.innerText = primeiroNome;
+          }
+          document.querySelectorAll('.nav-pill-item').forEach((item) => {
+            item.classList.toggle('active', item.dataset.nav === 'resultados');
+          });
+          window.SistemaPermissoes?.aplicarPermissoesTela(headerContainer);
+        }
+
+        if (resFooter.ok) {
+          document.getElementById('footer-container').innerHTML = await resFooter.text();
+        } else {
+          document.getElementById('footer-container').innerHTML =
+            '<footer class="app-footer">&copy; 2026 Thiago Oliveira. Todos os direitos reservados.</footer>';
+        }
+      } catch (err) {
+        console.error('Erro ao carregar layout:', err);
+        document.getElementById('footer-container').innerHTML =
+          '<footer class="app-footer">&copy; 2026 Thiago Oliveira. Todos os direitos reservados.</footer>';
+      } finally {
+        window.SistemaPermissoes?.aplicarPermissoesTela(document);
+      }
+    }
+
+    window.addEventListener('resize', atualizarPosicaoColunasCongeladas);
+
+    window.onload = async () => {
+      const usuario = obterUsuarioLogado();
+      if (!usuario || !usuario.email) {
+        window.location.href = '/Password.html';
+        return;
+      }
+
+      if (window.SistemaPermissoes && !window.SistemaPermissoes.temPermissao('resultados')) {
+        window.location.href = '/home.html';
+        return;
+      }
+
+      await carregarLayout();
+      atualizarPosicaoColunasCongeladas();
+      await carregarAnosDisponiveis();
+    };
+  </script>
+</body>
+</html>

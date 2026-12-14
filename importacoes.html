@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Importações - Plano ABP | MEGA GIRO</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23006633%22/><text x=%2250%22 y=%2268%22 font-size=%2250%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22 font-family=%22Arial%22>MG</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="Layout/style.css">
+  <script src="/permissoes.js"></script>
+  <style>
+    .base-mc-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .base-mc-meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .base-mc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .base-mc-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .base-mc-select {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #9ca3af;
+      background-color: #ffffff;
+      color: #111827;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho Unificado -->
+  <div id="header-container"></div>
+
+  <!-- Conteúdo Principal -->
+  <main class="main-container">
+    <section class="welcome-banner">
+      <h1>Importações — Plano ABP MEGA GIRO</h1>
+      <p>Envie os arquivos <strong>ABP 2026 SKU.xlsx</strong>, <strong>CMV.xlsx</strong> e <strong>Base MC</strong> para carregar os dados no banco <strong>ABP</strong>.</p>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-card-header">
+        <i class="fa-solid fa-file-excel" style="color: var(--mg-green);"></i>
+        <span>Importação de Arquivos Base</span>
+      </div>
+      <p class="panel-card-sub">Selecione o arquivo correspondente (.xlsx) e clique em <strong>Importar</strong> para acompanhar o progresso e o resultado da carga no PostgreSQL.</p>
+
+      <div class="form-grid-2">
+        <!-- Campo 1: ABP 2026 SKU -->
+        <div class="import-box">
+          <label for="fileAbpSku" class="import-box-title">
+            <i class="fa-solid fa-table-list" style="color: var(--mg-green);"></i>
+            <span>ABP 2026 SKU (ABP 2026 SKU.xlsx)</span>
+          </label>
+          <p class="import-box-desc">Aba <strong>Export</strong> — Contrato, Código SAP, SKU, Marca, Mês, Ano e Full Year.</p>
+          <input
+            type="file"
+            id="fileAbpSku"
+            class="form-file"
+            accept=".xlsx,.xls"
+          >
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn-submit btn-auto"
+              id="btnImportAbpSku"
+              onclick="importarArquivo('abp-sku', 'fileAbpSku', 'btnImportAbpSku', 'progressAbpSku', 'statusAbpSku')"
+            >
+              <i class="fa-solid fa-upload"></i> Importar ABP 2026 SKU
+            </button>
+          </div>
+
+          <!-- Barra de Progresso ABP 2026 SKU -->
+          <div id="progressAbpSku" class="import-progress-wrapper" style="display: none;">
+            <div class="import-progress-top">
+              <span class="import-progress-label">Preparando envio...</span>
+              <span class="import-progress-pct">0%</span>
+            </div>
+            <div class="import-progress-track">
+              <div class="import-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Resultado da Importação ABP 2026 SKU -->
+          <div id="statusAbpSku" class="message-box"></div>
+        </div>
+
+        <!-- Campo 2: CMV -->
+        <div class="import-box">
+          <label for="fileCmv" class="import-box-title">
+            <i class="fa-solid fa-calculator" style="color: var(--mg-green);"></i>
+            <span>CMV (CMV.xlsx)</span>
+          </label>
+          <p class="import-box-desc">Aba <strong>CMV</strong> — Código, Material, Marca, Emb., Sigla, QTD, TTV Médio, MKUP %, CMV New, Funcio e Unidade.</p>
+          <input
+            type="file"
+            id="fileCmv"
+            class="form-file"
+            accept=".xlsx,.xls"
+          >
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn-submit btn-auto"
+              id="btnImportCmv"
+              onclick="importarArquivo('cmv', 'fileCmv', 'btnImportCmv', 'progressCmv', 'statusCmv')"
+            >
+              <i class="fa-solid fa-upload"></i> Importar CMV
+            </button>
+          </div>
+
+          <!-- Barra de Progresso CMV -->
+          <div id="progressCmv" class="import-progress-wrapper" style="display: none;">
+            <div class="import-progress-top">
+              <span class="import-progress-label">Preparando envio...</span>
+              <span class="import-progress-pct">0%</span>
+            </div>
+            <div class="import-progress-track">
+              <div class="import-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Resultado da Importação CMV -->
+          <div id="statusCmv" class="message-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloco Separado: Importação Base MC -->
+    <section class="panel-card" id="blocoBaseMc">
+      <div class="panel-card-header">
+        <i class="fa-solid fa-layer-group" style="color: var(--mg-green);"></i>
+        <span>Importação Base MC</span>
+      </div>
+      <p class="panel-card-sub">
+        Informe o <strong>Mês</strong> e o <strong>Ano</strong> de referência e envie a planilha da <strong>Base MC</strong>.
+        Os dados anteriores não são excluídos e o arquivo não é apagado.
+      </p>
+
+      <div class="import-box">
+        <div class="base-mc-meta-grid">
+          <div class="base-mc-field">
+            <label for="mesBaseMc" class="base-mc-label">Mês de Referência</label>
+            <select id="mesBaseMc" class="base-mc-select">
+              <option value="JAN">JAN</option>
+              <option value="FEV">FEV</option>
+              <option value="MAR">MAR</option>
+              <option value="ABR">ABR</option>
+              <option value="MAI">MAI</option>
+              <option value="JUN">JUN</option>
+              <option value="JUL">JUL</option>
+              <option value="AGO">AGO</option>
+              <option value="SET">SET</option>
+              <option value="OUT">OUT</option>
+              <option value="NOV">NOV</option>
+              <option value="DEZ">DEZ</option>
+            </select>
+          </div>
+
+          <div class="base-mc-field">
+            <label for="anoBaseMc" class="base-mc-label">Ano de Referência</label>
+            <select id="anoBaseMc" class="base-mc-select">
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="fileBaseMc" class="import-box-title">
+          <i class="fa-solid fa-file-spreadsheet" style="color: var(--mg-green);"></i>
+          <span>Base MC (Base MC - MÊS.xlsx)</span>
+        </label>
+        <p class="import-box-desc">Aba <strong>Plan1</strong> — Regional/Praça, Cód. Vendedor, Cód. Cliente, Cliente, Segmento, Cód. Material, Marca, Descrição, BonRev, BonFab, QtdVdaS/Bon, QtdVda, AFTt, ValVda e QtdVdaMed1.</p>
+        <input
+          type="file"
+          id="fileBaseMc"
+          class="form-file"
+          accept=".xlsx,.xls"
+        >
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn-submit btn-auto"
+            id="btnImportBaseMc"
+            onclick="importarBaseMc()"
+          >
+            <i class="fa-solid fa-upload"></i> Importar Base MC
+          </button>
+        </div>
+
+        <!-- Barra de Progresso Base MC -->
+        <div id="progressBaseMc" class="import-progress-wrapper" style="display: none;">
+          <div class="import-progress-top">
+            <span class="import-progress-label">Preparando envio...</span>
+            <span class="import-progress-pct">0%</span>
+          </div>
+          <div class="import-progress-track">
+            <div class="import-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Resultado da Importação Base MC -->
+        <div id="statusBaseMc" class="message-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé Unificado -->
+  <div id="footer-container"></div>
+
+  <script>
+    const API_BASE_URL = window.location.port === '5500' ? 'http://localhost:3000' : '';
+
+    function obterUsuarioLogado() {
+      try {
+        const raw = localStorage.getItem('usuarioLogado');
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        console.error('Erro ao ler dados do usuário:', err);
+        return null;
+      }
+    }
+
+    function logoutSistema() {
+      localStorage.removeItem('usuarioLogado');
+      window.location.href = '/index.html';
+    }
+
+    function lerArquivoComoBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const resultado = String(reader.result || '');
+          const base64 = resultado.includes(',') ? resultado.split(',')[1] : resultado;
+          resolve(base64);
+        };
+        reader.onerror = () => reject(new Error('Falha ao ler o arquivo selecionado.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function salvarUltimaImportacaoLocal(chave, dataFormatada) {
+      try {
+        const raw = localStorage.getItem('ultimasImportacoesABP');
+        const atual = raw ? JSON.parse(raw) : {};
+        atual[chave] = dataFormatada;
+        localStorage.setItem('ultimasImportacoesABP', JSON.stringify(atual));
+      } catch (err) {
+        console.warn('Não foi possível salvar última importação no localStorage:', err);
+      }
+    }
+
+    function atualizarBarraProgresso(progressId, percentual, textoStatus, estado = 'ativo') {
+      const wrapper = document.getElementById(progressId);
+      if (!wrapper) return;
+
+      wrapper.style.display = 'block';
+      const label = wrapper.querySelector('.import-progress-label');
+      const pct = wrapper.querySelector('.import-progress-pct');
+      const fill = wrapper.querySelector('.import-progress-fill');
+
+      const valor = Math.max(0, Math.min(100, Math.round(percentual)));
+      if (label) label.innerText = textoStatus;
+      if (pct) pct.innerText = `${valor}%`;
+      if (fill) {
+        fill.style.width = `${valor}%`;
+        fill.classList.toggle('erro', estado === 'erro');
+        fill.classList.toggle('concluido', estado === 'concluido');
+      }
+    }
+
+    function enviarPlanilhaComProgresso(url, payload, onUploadProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', url, true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable && typeof onUploadProgress === 'function') {
+            const pctUpload = (event.loaded / event.total) * 100;
+            onUploadProgress(pctUpload);
+          }
+        };
+
+        xhr.onload = () => {
+          let data = {};
+          try {
+            data = JSON.parse(xhr.responseText || '{}');
+          } catch (_) {
+            data = { success: false, message: 'Resposta inválida do servidor.' };
+          }
+          resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, data });
+        };
+
+        xhr.onerror = () => {
+          reject(new Error('Não foi possível conectar ao servidor para importar o arquivo.'));
+        };
+
+        xhr.send(JSON.stringify(payload));
+      });
+    }
+
+    async function importarArquivo(tipo, inputId, btnId, progressId, statusId) {
+      const inputFile = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      const statusBox = document.getElementById(statusId);
+      const progressWrapper = document.getElementById(progressId);
+
+      statusBox.className = 'message-box';
+      statusBox.innerHTML = '';
+
+      const arquivosSelecionados = inputFile && inputFile.files ? Array.from(inputFile.files) : [];
+      if (arquivosSelecionados.length === 0) {
+        if (progressWrapper) progressWrapper.style.display = 'none';
+        statusBox.className = 'message-box error';
+        statusBox.innerHTML = `
+          <strong><i class="fa-solid fa-circle-exclamation"></i> Importação não realizada</strong><br>
+          Selecione um arquivo Excel (.xlsx) antes de clicar em importar.
+        `;
+        return;
+      }
+
+      const arquivo = arquivosSelecionados[0];
+      const qtdArquivos = arquivosSelecionados.length;
+      const textoOriginalBtn = btn.innerHTML;
+
+      btn.setAttribute('disabled', 'true');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Importando...';
+
+      let timerProcessamento = null;
+
+      try {
+        atualizarBarraProgresso(progressId, 15, 'Lendo arquivo selecionado...', 'ativo');
+        const base64Data = await lerArquivoComoBase64(arquivo);
+
+        atualizarBarraProgresso(progressId, 30, 'Enviando arquivo para o servidor...', 'ativo');
+
+        let progressoAtual = 30;
+        const response = await enviarPlanilhaComProgresso(
+          `${API_BASE_URL}/api/importacoes/${tipo}`,
+          {
+            fileName: arquivo.name,
+            fileBase64: base64Data
+          },
+          (pctUpload) => {
+            progressoAtual = 30 + (pctUpload * 0.5);
+            if (pctUpload < 100) {
+              atualizarBarraProgresso(progressId, progressoAtual, 'Enviando planilha...', 'ativo');
+            } else {
+              atualizarBarraProgresso(progressId, 85, 'Gravando registros no banco ABP...', 'ativo');
+              timerProcessamento = setInterval(() => {
+                if (progressoAtual < 96) {
+                  progressoAtual += 2;
+                  atualizarBarraProgresso(progressId, progressoAtual, 'Gravando registros no banco ABP...', 'ativo');
+                }
+              }, 300);
+            }
+          }
+        );
+
+        if (timerProcessamento) {
+          clearInterval(timerProcessamento);
+          timerProcessamento = null;
+        }
+
+        const { ok, data } = response;
+
+        if (ok && data.success) {
+          atualizarBarraProgresso(progressId, 100, 'Importação concluída com sucesso!', 'concluido');
+
+          const agoraStr = data.importadoEm || new Date().toLocaleString('pt-BR');
+          salvarUltimaImportacaoLocal(tipo === 'abp-sku' ? 'abpSku' : 'cmv', agoraStr);
+
+          const totalRegistros = Number(data.totalRegistros || 0).toLocaleString('pt-BR');
+          statusBox.className = 'message-box success';
+          statusBox.innerHTML = `
+            <strong><i class="fa-solid fa-circle-check"></i> Importação bem-sucedida!</strong><br>
+            <span><strong>Arquivos adicionados:</strong> ${qtdArquivos} (${arquivo.name})</span><br>
+            <span><strong>Registros gravados no banco ABP:</strong> ${totalRegistros}</span><br>
+            <span><strong>Data/Hora:</strong> ${agoraStr}</span>
+          `;
+          inputFile.value = '';
+        } else {
+          atualizarBarraProgresso(progressId, 100, 'Falha na importação do arquivo.', 'erro');
+          statusBox.className = 'message-box error';
+          statusBox.innerHTML = `
+            <strong><i class="fa-solid fa-triangle-exclamation"></i> Importação não concluída</strong><br>
+            <span><strong>Arquivos adicionados:</strong> 0</span><br>
+            <span>${data.message || 'Erro ao processar a planilha.'}</span>
+          `;
+        }
+      } catch (error) {
+        if (timerProcessamento) {
+          clearInterval(timerProcessamento);
+        }
+        console.error('Erro na importação:', error);
+        atualizarBarraProgresso(progressId, 100, 'Erro de conexão durante a importação.', 'erro');
+        statusBox.className = 'message-box error';
+        statusBox.innerHTML = `
+          <strong><i class="fa-solid fa-triangle-exclamation"></i> Falha na importação</strong><br>
+          <span><strong>Arquivos adicionados:</strong> 0</span><br>
+          <span>${error.message || 'Não foi possível conectar ao servidor para importar o arquivo.'}</span>
+        `;
+      } finally {
+        btn.removeAttribute('disabled');
+        btn.innerHTML = textoOriginalBtn;
+      }
+    }
+
+    async function importarBaseMc() {
+      const inputFile = document.getElementById('fileBaseMc');
+      const selectMes = document.getElementById('mesBaseMc');
+      const selectAno = document.getElementById('anoBaseMc');
+      const btn = document.getElementById('btnImportBaseMc');
+      const statusBox = document.getElementById('statusBaseMc');
+      const progressWrapper = document.getElementById('progressBaseMc');
+
+      statusBox.className = 'message-box';
+      statusBox.innerHTML = '';
+
+      const mes = (selectMes ? selectMes.value : '').trim().toUpperCase();
+      const ano = Number(selectAno ? selectAno.value : '');
+      const arquivosSelecionados = inputFile && inputFile.files ? Array.from(inputFile.files) : [];
+
+      if (!mes || !Number.isInteger(ano)) {
+        if (progressWrapper) progressWrapper.style.display = 'none';
+        statusBox.className = 'message-box error';
+        statusBox.innerHTML = `
+          <strong><i class="fa-solid fa-circle-exclamation"></i> Referência obrigatória</strong><br>
+          Selecione o <strong>Mês</strong> e o <strong>Ano</strong> antes de importar a Base MC.
+        `;
+        return;
+      }
+
+      if (arquivosSelecionados.length === 0) {
+        if (progressWrapper) progressWrapper.style.display = 'none';
+        statusBox.className = 'message-box error';
+        statusBox.innerHTML = `
+          <strong><i class="fa-solid fa-circle-exclamation"></i> Importação não realizada</strong><br>
+          Selecione um arquivo Excel (.xlsx) da Base MC antes de clicar em importar.
+        `;
+        return;
+      }
+
+      const arquivo = arquivosSelecionados[0];
+      const qtdArquivos = arquivosSelecionados.length;
+      const textoOriginalBtn = btn.innerHTML;
+
+      btn.setAttribute('disabled', 'true');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Importando...';
+
+      let timerProcessamento = null;
+
+      try {
+        atualizarBarraProgresso('progressBaseMc', 15, 'Lendo arquivo da Base MC...', 'ativo');
+        const base64Data = await lerArquivoComoBase64(arquivo);
+
+        atualizarBarraProgresso('progressBaseMc', 30, `Enviando Base MC (${mes}/${ano}) para o servidor...`, 'ativo');
+
+        let progressoAtual = 30;
+        const response = await enviarPlanilhaComProgresso(
+          `${API_BASE_URL}/api/importacoes/base-mc`,
+          {
+            fileName: arquivo.name,
+            fileBase64: base64Data,
+            mes,
+            ano
+          },
+          (pctUpload) => {
+            progressoAtual = 30 + (pctUpload * 0.5);
+            if (pctUpload < 100) {
+              atualizarBarraProgresso('progressBaseMc', progressoAtual, 'Enviando planilha Base MC...', 'ativo');
+            } else {
+              atualizarBarraProgresso('progressBaseMc', 85, `Gravando Base MC (${mes}/${ano}) no banco ABP...`, 'ativo');
+              timerProcessamento = setInterval(() => {
+                if (progressoAtual < 96) {
+                  progressoAtual += 2;
+                  atualizarBarraProgresso('progressBaseMc', progressoAtual, `Gravando Base MC (${mes}/${ano}) no banco ABP...`, 'ativo');
+                }
+              }, 300);
+            }
+          }
+        );
+
+        if (timerProcessamento) {
+          clearInterval(timerProcessamento);
+          timerProcessamento = null;
+        }
+
+        const { ok, data } = response;
+
+        if (ok && data.success) {
+          atualizarBarraProgresso('progressBaseMc', 100, 'Importação da Base MC concluída!', 'concluido');
+
+          const agoraStr = data.importadoEm || new Date().toLocaleString('pt-BR');
+          salvarUltimaImportacaoLocal('baseMc', agoraStr);
+
+          const totalRegistros = Number(data.totalRegistros || 0).toLocaleString('pt-BR');
+          statusBox.className = 'message-box success';
+          statusBox.innerHTML = `
+            <strong><i class="fa-solid fa-circle-check"></i> Base MC importada com sucesso!</strong><br>
+            <span><strong>Referência:</strong> ${data.mes || mes}/${data.ano || ano}</span><br>
+            <span><strong>Arquivos adicionados:</strong> ${qtdArquivos} (${arquivo.name})</span><br>
+            <span><strong>Registros gravados no banco ABP:</strong> ${totalRegistros}</span><br>
+            <span><strong>Data/Hora:</strong> ${agoraStr}</span>
+          `;
+          inputFile.value = '';
+        } else {
+          atualizarBarraProgresso('progressBaseMc', 100, 'Falha na importação da Base MC.', 'erro');
+          statusBox.className = 'message-box error';
+          statusBox.innerHTML = `
+            <strong><i class="fa-solid fa-triangle-exclamation"></i> Importação não concluída</strong><br>
+            <span><strong>Arquivos adicionados:</strong> 0</span><br>
+            <span>${data.message || 'Erro ao processar a planilha da Base MC.'}</span>
+          `;
+        }
+      } catch (error) {
+        if (timerProcessamento) {
+          clearInterval(timerProcessamento);
+        }
+        console.error('Erro na importação da Base MC:', error);
+        atualizarBarraProgresso('progressBaseMc', 100, 'Erro de conexão durante a importação.', 'erro');
+        statusBox.className = 'message-box error';
+        statusBox.innerHTML = `
+          <strong><i class="fa-solid fa-triangle-exclamation"></i> Falha na importação</strong><br>
+          <span><strong>Arquivos adicionados:</strong> 0</span><br>
+          <span>${error.message || 'Não foi possível conectar ao servidor para importar o arquivo.'}</span>
+        `;
+      } finally {
+        btn.removeAttribute('disabled');
+        btn.innerHTML = textoOriginalBtn;
+      }
+    }
+
+    async function carregarMesesEAnosDoSistema() {
+      const selectMes = document.getElementById('mesBaseMc');
+      const selectAno = document.getElementById('anoBaseMc');
+
+      try {
+        const respHtml = await fetch('/resultados.html');
+        if (respHtml.ok && selectMes) {
+          const htmlText = await respHtml.text();
+          const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+          const filtroMesResultados = doc.getElementById('filtroMesResumo');
+          if (filtroMesResultados) {
+            const opcoes = Array.from(filtroMesResultados.options)
+              .map((opt) => ({
+                value: String(opt.value || '').trim().toUpperCase(),
+                label: String(opt.textContent || '').trim()
+              }))
+              .filter((o) => o.value !== '');
+
+            if (opcoes.length > 0) {
+              const valorAtual = selectMes.value;
+              selectMes.innerHTML = opcoes
+                .map((o) => `<option value="${o.value}">${o.label}</option>`)
+                .join('');
+              if (opcoes.some((o) => o.value === valorAtual)) {
+                selectMes.value = valorAtual;
+              }
+            }
+          }
+        }
+      } catch (_) {
+        // Mantém opções padrão JAN-DEZ caso /resultados.html não esteja acessível via fetch
+      }
+
+      try {
+        const respAnos = await fetch(`${API_BASE_URL}/api/resumo/anos`);
+        if (respAnos.ok && selectAno) {
+          const dataAnos = await respAnos.json();
+          const anosApi = Array.isArray(dataAnos.anos) ? dataAnos.anos.map(Number) : [];
+          const anosLista = Array.from(new Set([2026, 2025, ...anosApi]))
+            .filter((n) => Number.isInteger(n) && n >= 2000)
+            .sort((a, b) => b - a);
+
+          if (anosLista.length > 0) {
+            selectAno.innerHTML = anosLista
+              .map((a) => `<option value="${a}">${a}</option>`)
+              .join('');
+            selectAno.value = String(anosLista[0]);
+          }
+        }
+      } catch (_) {
+        // Mantém opções padrão de ano
+      }
+    }
+
+    async function carregarLayoutUnificado(usuario, navAtivo) {
+      try {
+        const [resHeader, resFooter] = await Promise.all([
+          fetch('Layout/Cabecalho/header.html'),
+          fetch('Layout/Rodape/footer.html')
+        ]);
+
+        if (resHeader.ok) {
+          const headerContainer = document.getElementById('header-container');
+          headerContainer.innerHTML = await resHeader.text();
+
+          const primeiroNome = (usuario.nome || 'Usuário').trim().split(' ')[0];
+          const elNomeHeader = document.getElementById('userFirstName');
+          if (elNomeHeader) {
+            elNomeHeader.innerText = primeiroNome;
+          }
+
+          document.querySelectorAll('.nav-pill-item').forEach((item) => {
+            item.classList.toggle('active', item.dataset.nav === navAtivo);
+          });
+
+          window.SistemaPermissoes?.aplicarPermissoesTela(headerContainer);
+        }
+
+        if (resFooter.ok) {
+          document.getElementById('footer-container').innerHTML = await resFooter.text();
+        } else {
+          document.getElementById('footer-container').innerHTML =
+            '<footer class="app-footer">&copy; 2026 Thiago Oliveira. Todos os direitos reservados.</footer>';
+        }
+      } catch (err) {
+        console.error('Erro ao carregar cabeçalho/rodapé:', err);
+        document.getElementById('footer-container').innerHTML =
+          '<footer class="app-footer">&copy; 2026 Thiago Oliveira. Todos os direitos reservados.</footer>';
+      } finally {
+        window.SistemaPermissoes?.aplicarPermissoesTela(document);
+      }
+    }
+
+    window.onload = async () => {
+      const usuario = obterUsuarioLogado();
+
+      if (!usuario || !usuario.email) {
+        window.location.href = '/index.html';
+        return;
+      }
+
+      if (window.SistemaPermissoes && !window.SistemaPermissoes.temPermissao('importacoes')) {
+        window.location.href = '/home.html';
+        return;
+      }
+
+      await carregarLayoutUnificado(usuario, 'importacoes');
+      await carregarMesesEAnosDoSistema();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recuperar Senha - Plano ABP | MEGA GIRO</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23006633%22/><text x=%2250%22 y=%2268%22 font-size=%2250%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22 font-family=%22Arial%22>MG</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" id="mainStylesheet" href="../Layout/style.css">
+  <script>
+    (function garantirCss() {
+      const link = document.getElementById('mainStylesheet');
+      link.onerror = function () {
+        if (!this.dataset.fallbackApplied) {
+          this.dataset.fallbackApplied = '1';
+          this.href = '/Layout/style.css';
+        }
+      };
+    })();
+  </script>
+</head>
+<body class="auth-page">
+
+  <main class="card-container">
+    <div class="banner-header">
+      <svg class="banner-logo" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#ffffff">
+          <text x="10" y="85" font-family="'Arial Black', 'Impact', sans-serif" font-weight="900" font-size="70" letter-spacing="-2">MEGA</text>
+          <text x="180" y="135" font-family="'Arial Black', 'Impact', sans-serif" font-weight="900" font-size="70" letter-spacing="-2">GIRO</text>
+          <text x="185" y="162" font-family="'Segoe UI', Arial, sans-serif" font-weight="700" font-size="19" letter-spacing="0.5">Distribuidor Autorizado</text>
+          <path d="M 330 60 C 310 30, 200 40, 100 100 C 60 124, 50 145, 65 152 C 75 157, 120 145, 170 120" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="card-content">
+      <h2 class="title">Recuperar Senha</h2>
+      <p class="instructions">Informe seu e-mail corporativo cadastrado para receber o link de redefinição de senha.</p>
+
+      <form class="login-form" id="recoverPasswordForm" onsubmit="handleRecoverPassword(event)">
+        <div class="form-group">
+          <label for="recoverEmail">E-mail corporativo</label>
+          <div class="input-wrapper">
+            <input
+              type="email"
+              id="recoverEmail"
+              class="form-input"
+              placeholder="Digite seu e-mail"
+              required
+              autocomplete="email"
+            >
+            <i class="fa-regular fa-envelope input-icon"></i>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btnRecover">
+          <i class="fa-solid fa-paper-plane"></i> Continuar
+        </button>
+
+        <div id="messageBox" class="message-box"></div>
+
+        <div class="back-link">
+          <a href="/Password.html"><i class="fa-solid fa-arrow-left"></i> Voltar para o login</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script>
+    const API_BASE_URL = window.location.port === '5500' ? 'http://localhost:3000' : '';
+
+    async function carregarRodapeUnificado() {
+      const caminhos = ['../Layout/Rodape/footer.html', '/Layout/Rodape/footer.html'];
+      for (const caminho of caminhos) {
+        try {
+          const resFooter = await fetch(caminho);
+          if (resFooter.ok) {
+            document.getElementById('footer-container').innerHTML = await resFooter.text();
+            return;
+          }
+        } catch (err) {
+          // tenta próximo caminho
+        }
+      }
+      document.getElementById('footer-container').innerHTML =
+        '<footer class="app-footer">&copy; 2026 Thiago Oliveira. Todos os direitos reservados.</footer>';
+    }
+
+    async function handleRecoverPassword(event) {
+      event.preventDefault();
+
+      const email = document.getElementById('recoverEmail').value.trim().toLowerCase();
+      const messageBox = document.getElementById('messageBox');
+      const btn = document.getElementById('btnRecover');
+
+      messageBox.className = 'message-box';
+      messageBox.innerText = '';
+
+      if (!email) {
+        messageBox.className = 'message-box error';
+        messageBox.innerText = 'Informe um e-mail válido.';
+        return;
+      }
+
+      btn.setAttribute('disabled', 'true');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando e-mail...';
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/recover-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          messageBox.className = 'message-box success';
+          messageBox.innerText =
+            data.message || 'Enviamos um e-mail com o link para redefinir sua senha. Verifique sua caixa de entrada.';
+          document.getElementById('recoverEmail').value = '';
+        } else {
+          messageBox.className = 'message-box error';
+          messageBox.innerText = data.message || 'Não foi possível enviar o e-mail de recuperação.';
+        }
+      } catch (err) {
+        console.error('Erro ao solicitar recuperação de senha:', err);
+        messageBox.className = 'message-box error';
+        messageBox.innerText = 'Erro de conexão com o servidor.';
+      } finally {
+        btn.removeAttribute('disabled');
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Continuar';
+      }
+    }
+
+    window.onload = () => {
+      const params = new URLSearchParams(window.location.search);
+      const emailUrl = (params.get('email') || '').trim().toLowerCase();
+      if (emailUrl) {
+        document.getElementById('recoverEmail').value = emailUrl;
+      }
+      carregarRodapeUnificado();
+    };
+  </script>
+</body>
+</html>

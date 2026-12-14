@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redefinir Senha - Plano ABP | MEGA GIRO</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23006633%22/><text x=%2250%22 y=%2268%22 font-size=%2250%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22 font-family=%22Arial%22>MG</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" id="mainStylesheet" href="../Layout/style.css">
+  <style>
+    .form-input[disabled],
+    .form-input[readonly] {
+      background-color: #f1f3f5;
+      color: #495057;
+      cursor: not-allowed;
+      user-select: none;
+      opacity: 0.95;
+    }
+  </style>
+  <script>
+    (function garantirCss() {
+      const link = document.getElementById('mainStylesheet');
+      link.onerror = function () {
+        if (!this.dataset.fallbackApplied) {
+          this.dataset.fallbackApplied = '1';
+          this.href = '/Layout/style.css';
+        }
+      };
+    })();
+  </script>
+</head>
+<body class="auth-page">
+
+  <main class="card-container">
+    <div class="banner-header">
+      <svg class="banner-logo" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#ffffff">
+          <text x="10" y="85" font-family="'Arial Black', 'Impact', sans-serif" font-weight="900" font-size="70" letter-spacing="-2">MEGA</text>
+          <text x="180" y="135" font-family="'Arial Black', 'Impact', sans-serif" font-weight="900" font-size="70" letter-spacing="-2">GIRO</text>
+          <text x="185" y="162" font-family="'Segoe UI', Arial, sans-serif" font-weight="700" font-size="19" letter-spacing="0.5">Distribuidor Autorizado</text>
+          <path d="M 330 60 C 310 30, 200 40, 100 100 C 60 124, 50 145, 65 152 C 75 157, 120 145, 170 120" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="card-content">
+      <h2 class="title">Redefinir Senha</h2>
+      <p class="instructions" id="instructionsText">
+        Defina sua nova senha de acesso ao Plano ABP. O e-mail corporativo não pode ser alterado nesta tela.
+      </p>
+
+      <form class="login-form" id="resetPasswordForm" onsubmit="handleResetPassword(event)">
+        <div class="form-group">
+          <label for="resetEmail">E-mail corporativo</label>
+          <div class="input-wrapper">
+            <input
+              type="email"
+              id="resetEmail"
+              class="form-input"
+              required
+              readonly
+              disabled
+              autocomplete="email"
+              aria-readonly="true"
+            >
+            <i class="fa-regular fa-envelope input-icon"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newPassword">Nova Senha</label>
+          <div class="input-wrapper">
+            <input
+              type="password"
+              id="newPassword"
+              class="form-input"
+              placeholder="Digite a nova senha"
+              required
+              autocomplete="new-password"
+            >
+            <i class="fa-solid fa-lock input-icon"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirmar Nova Senha</label>
+          <div class="input-wrapper">
+            <input
+              type="password"
+              id="confirmPassword"
+              class="form-input"
+              placeholder="Repita a nova senha"
+              required
+              autocomplete="new-password"
+            >
+            <i class="fa-solid fa-lock input-icon"></i>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btnResetPassword">
+          <i class="fa-solid fa-key"></i> Salvar Nova Senha
+        </button>
+
+        <div id="messageBox" class="message-box"></div>
+
+        <div class="back-link" id="backLinkContainer">
+          <a href="/Password.html"><i class="fa-solid fa-arrow-left"></i> Voltar para o login</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script>
+    const API_BASE_URL = window.location.port === '5500' ? 'http://localhost:3000' : '';
+
+    function obterUsuarioLogado() {
+      try {
+        const raw = localStorage.getItem('usuarioLogado');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.email ? parsed : null;
+      } catch (err) {
+        console.error('Erro ao ler sessão do usuário:', err);
+        return null;
+      }
+    }
+
+    function bloquearCampoEmail(emailValor) {
+      const emailInput = document.getElementById('resetEmail');
+      emailInput.value = String(emailValor || '').trim().toLowerCase();
+      emailInput.readOnly = true;
+      emailInput.disabled = true;
+      emailInput.setAttribute('readonly', 'readonly');
+      emailInput.setAttribute('disabled', 'disabled');
+      emailInput.addEventListener('keydown', (e) => e.preventDefault());
+      emailInput.addEventListener('paste', (e) => e.preventDefault());
+    }
+
+    async function carregarRodapeUnificado() {
+      const caminhos = ['../Layout/Rodape/footer.html', '/Layout/Rodape/footer.html'];
+      for (const caminho of caminhos) {
+        try {
+          const resFooter = await fetch(caminho);
+          if (resFooter.ok) {
+            document.getElementById('footer-container').innerHTML = await resFooter.text();
+            return;
+          }
+        } catch (err) {
+          // tenta próximo caminho
+        }
+      }
+      document.getElementById('footer-container').innerHTML =
+        '<footer class="app-footer">&copy; 2026 Thiago Oliveira. Todos os direitos reservados.</footer>';
+    }
+
+    window.onload = () => {
+      const usuarioLogado = obterUsuarioLogado();
+      const params = new URLSearchParams(window.location.search);
+      const emailParam = (params.get('email') || '').trim().toLowerCase();
+      const emailDefinido = (usuarioLogado && usuarioLogado.email)
+        ? String(usuarioLogado.email).trim().toLowerCase()
+        : emailParam;
+
+      bloquearCampoEmail(emailDefinido);
+
+      if (usuarioLogado && usuarioLogado.email) {
+        document.getElementById('instructionsText').innerText =
+          'Defina sua nova senha. Após salvar, esta aba será fechada automaticamente.';
+        document.getElementById('backLinkContainer').innerHTML =
+          '<a href="#" onclick="window.close(); return false;"><i class="fa-solid fa-xmark"></i> Fechar aba</a>';
+      } else {
+        document.getElementById('instructionsText').innerText =
+          'Defina sua nova senha para o e-mail exibido abaixo. Após salvar, você será direcionado para o login.';
+      }
+
+      carregarRodapeUnificado();
+    };
+
+    async function handleResetPassword(event) {
+      event.preventDefault();
+
+      const usuarioLogado = obterUsuarioLogado();
+      const estaLogado = Boolean(usuarioLogado && usuarioLogado.email);
+
+      const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const messageBox = document.getElementById('messageBox');
+      const btn = document.getElementById('btnResetPassword');
+
+      messageBox.className = 'message-box';
+      messageBox.innerText = '';
+
+      if (!email || !newPassword || !confirmPassword) {
+        messageBox.className = 'message-box error';
+        messageBox.innerText = 'Preencha todos os campos.';
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        messageBox.className = 'message-box error';
+        messageBox.innerText = 'A nova senha e a confirmação não coincidem.';
+        return;
+      }
+
+      btn.setAttribute('disabled', 'true');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Salvando...';
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/reset-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, newPassword })
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          document.getElementById('newPassword').value = '';
+          document.getElementById('confirmPassword').value = '';
+
+          if (estaLogado) {
+            messageBox.className = 'message-box success';
+            messageBox.innerText = 'Senha atualizada com sucesso! Fechando esta aba...';
+
+            setTimeout(() => {
+              window.close();
+              setTimeout(() => {
+                if (!window.closed) {
+                  window.location.href = '/home.html';
+                }
+              }, 300);
+            }, 900);
+          } else {
+            messageBox.className = 'message-box success';
+            messageBox.innerText = 'Senha alterada com sucesso! Redirecionando para o login...';
+
+            setTimeout(() => {
+              const queryEmail = email ? `?email=${encodeURIComponent(email)}` : '';
+              window.location.href = `/Password.html${queryEmail}`;
+            }, 1100);
+          }
+        } else {
+          messageBox.className = 'message-box error';
+          messageBox.innerText = data.message || 'Não foi possível redefinir a senha.';
+        }
+      } catch (err) {
+        console.error('Erro ao redefinir senha:', err);
+        messageBox.className = 'message-box error';
+        messageBox.innerText = 'Erro de conexão com o servidor.';
+      } finally {
+        btn.removeAttribute('disabled');
+        btn.innerHTML = '<i class="fa-solid fa-key"></i> Salvar Nova Senha';
+      }
+    }
+  </script>
+</body>
+</html>

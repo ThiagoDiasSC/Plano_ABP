@@ -1,0 +1,39 @@
+<header class="top-header">
+  <a href="/home.html" class="header-brand" title="Início - Plano ABP" data-permissao-ocultar="inicio">
+    <img
+      src="/Layout/logo.png"
+      alt="MEGA GIRO - Distribuidor Autorizado"
+      class="brand-logo-img"
+    />
+  </a>
+
+  <nav class="nav-pill-bar" aria-label="Navegação principal">
+    <a href="/home.html" class="nav-pill-item active" data-nav="inicio" data-permissao-ocultar="inicio">
+      <span>🏠</span>
+      <span>Início</span>
+    </a>
+    <a href="/resultados.html" class="nav-pill-item" data-nav="resultados" data-permissao-ocultar="resultados">
+      <span>📊</span>
+      <span>Resultados</span>
+    </a>
+    <a href="/importacoes.html" class="nav-pill-item" data-nav="importacoes" data-permissao-ocultar="importacoes">
+      <span>📥</span>
+      <span>Importações</span>
+    </a>
+    <a href="/cadastro.html" class="nav-pill-item" data-nav="cadastro" id="navCadastro" data-permissao-ocultar="cadastro">
+      <span>✏️</span>
+      <span>Cadastro</span>
+    </a>
+  </nav>
+
+  <div class="header-right">
+    <span class="user-badge" id="headerUserName">
+      <span>👤</span>
+      <span id="userFirstName">Usuário</span>
+    </span>
+    <button type="button" class="btn-logout" id="btnLogout" onclick="logoutSistema()">
+      <span>↪</span>
+      <span>Sair</span>
+    </button>
+  </div>
+</header>
